@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Linux komut labı</title>
+<meta name="claude:search" content="Türkçe, etkileşimli Linux terminal dersi. Solda konu anlatımı ve görevler, sağda komutların yazıldığı simüle bir terminal var; her görev otomatik kontrol edilir. Codecademy tarzı kurs, Linux öğrenme laboratuvarı, bash alıştırmaları. Patlıcan moru terminal ve turuncu vurgular kullanır.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1018);--ink:light-dark(#2b1022,#f6ecf1);--soft:light-dark(#6d5264,#c3a9b8);--line:light-dark(#e6dbe1,#45303c);--tint:light-dark(#f7f1f4,#2a1a24);--or:#f0703a;--ok:light-dark(#1b7a45,#6fd49a);--term:#300a24;--mono:"Ubuntu Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Ubuntu,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:500 16px/1.2 Ubuntu,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.p{background:var(--or);border-color:var(--or);color:#240616}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+code{font-family:var(--mono);font-size:1.05em;background:var(--tint);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font:16px/1.45 var(--mono);background:var(--tint);padding:12px 14px;border-radius:6px;overflow-x:auto;margin:12px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{flex:none;background:#1f0517;color:#fff;display:flex;align-items:center;gap:8px;padding:6px 16px}
+header h1{font-size:19px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{border-color:#6b3b5a}
+#bar{flex:none;height:4px;background:#4b2340}#bar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+</style>
+<header><h1>Linux komut labı</h1><button id="bMenu">Dersler</button><button id="bOzet">Komut özeti</button></header>
+<div id="bar"><i></i></div>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:0}
+#ders{overflow-y:auto;display:flex;flex-direction:column}
+#icerik{flex:1;padding:24px clamp(16px,2.5vw,40px)}
+#icerik>*{max-width:66ch}
+#icerik h2{font-size:clamp(26px,2.8vw,36px);line-height:1.1;margin:0 0 4px}
+#icerik h3{font-size:19px;margin:28px 0 8px}
+#icerik p{margin:10px 0}.alt{color:var(--soft);font-size:15px}
+dl{margin:12px 0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:4px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+dt{font:700 17px/1.4 var(--mono);overflow-wrap:anywhere}dd{margin:0;line-height:1.45}
+#gorev{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#gorev li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px;border-radius:8px;border:1px solid var(--line)}
+#gorev li.on{border:2px solid var(--or);background:var(--tint)}
+#gorev li{scroll-margin:12px 0 80px}
+#gorev li.off{color:var(--soft)}
+#gorev .k{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+#gorev .on .k{border-color:var(--or)}
+#gorev .ok .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.yard{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.yard p{flex-basis:100%;margin:0!important}
+details{margin:28px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:500}
+#nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px clamp(16px,2.5vw,40px);display:flex;gap:8px;justify-content:space-between;align-items:center}
+#nav span{color:var(--soft);font-size:15px}
+</style>
+<main>
+<section id="ders" aria-label="Ders"><div id="icerik"></div>
+<div id="nav"><button id="geri">Önceki</button><span id="kac"></span><button id="ileri">Sonraki ders</button></div></section>
+
+<style>
+#term{background:var(--term);color:#f8eef3;display:flex;flex-direction:column;position:relative;font:17px/1.4 var(--mono);min-height:0}
+#serit{flex:none;background:#4a1a3a;padding:8px 14px;font:15px/1.4 Ubuntu,system-ui,sans-serif;display:flex;gap:10px;align-items:center}
+#serit code{background:#2a0a20}#serit #msj{flex:1}#serit.iyi{background:#1d6b41}
+#serit button{min-height:44px;border-color:#a0708c;padding:0 12px;font-size:15px}
+#ekran{flex:1;overflow-y:auto;padding:12px 14px;cursor:text}
+#out div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:0}
+#out .err{color:#ffb39a}#out .tr{color:#f5d27a;font:15px/1.4 Ubuntu,system-ui,sans-serif;padding:2px 0 6px}
+.u{color:#9be28b;font-weight:700}.d{color:#9cc4ff;font-weight:700}.x{color:#9be28b;font-weight:700}.l{color:#7fe0e0}.m{color:#ff9d7d;font-weight:700}
+#f{display:flex;flex-wrap:wrap;margin:0}#ps{white-space:pre-wrap;overflow-wrap:anywhere}
+#in{flex:1 1 9em;background:none;border:0;color:inherit;font:17px/1.4 var(--mono);padding:0;outline:0;caret-color:var(--or)}
+#tus{flex:none;display:none;gap:6px;overflow-x:auto;padding:6px 10px;background:#1f0517}
+#tus button{flex:none;min-width:44px;padding:0 10px;border-color:#6b3b5a;font-family:var(--mono)}
+#nano{position:absolute;inset:0;background:var(--term);display:none;flex-direction:column}
+#nano.ac{display:flex}
+#nano b{background:#f8eef3;color:#300a24;padding:4px 14px;text-align:center}
+#ned{flex:1;background:none;color:inherit;border:0;outline:0;resize:none;padding:12px 14px;font:17px/1.4 var(--mono)}
+#nano div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#1f0517;font:15px Ubuntu,sans-serif}
+#nano button{border-color:#6b3b5a}#nano button.p{border-color:var(--or)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#icerik{padding-top:16px}header h1{font-size:17px}header button{padding:0 11px;font-size:15px}}
+@media(max-width:820px),(pointer:coarse){#tus{display:flex}}
+@media(max-height:480px) and (max-width:820px){main{grid-template-rows:0 minmax(0,1fr)}}
+</style>
+<section id="term" aria-label="Terminal">
+<div id="serit" role="status"><span id="msj"></span><button id="sifirla">Sıfırla</button></div>
+<div id="ekran"><div id="out"></div><form id="f"><label id="ps" for="in"></label><input id="in" aria-label="Komut satırı" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></div>
+<div id="tus"></div>
+<div id="nano"><b id="nad"></b><textarea id="ned" aria-label="nano düzenleyici" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><div><button id="nk" class="p">Kaydet (Ctrl+O)</button><button id="nx">Çık (Ctrl+X)</button><span id="nm"></span></div></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:88dvh;padding:0}
+dialog::backdrop{background:#1f0517b0}
+dialog>div:first-child{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+dialog h2{margin:0;font-size:22px}dialog h3{margin:22px 0 0;font-size:17px}
+.ic{padding:8px 20px 24px}
+#liste button{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px}
+#liste button span:last-child{color:var(--soft);font-size:15px;flex:none}#liste .bu{color:light-dark(#b23c0c,#ff9d7d)}#liste .bt span:last-child{color:var(--ok)}
+</style>
+<dialog id="menu" aria-label="Dersler"><div><h2>Dersler</h2><button data-kapat>Kapat</button></div><div class="ic" id="liste"></div></dialog>
+<dialog id="ozet" aria-label="Komut özeti"><div><h2>Komut özeti</h2><button data-kapat>Kapat</button></div><div class="ic" id="ozl"></div></dialog>
+
+<script>
+/*MOTOR: tarayıcıda çalışan küçük kabuk simülatörü*/
+let S;
+const E=m=>{const e=new Error(m);e.sh=1;return e}, NOENT='No such file or directory', DENY='Permission denied';
+const HOME='/home/ogrenci', T0=Date.now()-5*864e5;
+const Dz=(c={},m=0o755,o='ogrenci')=>({t:'d',c,m,o,g:o,d:T0});
+const Ds=(x='',m=0o644,o='ogrenci',z)=>({t:'f',x,m,o,g:o,d:T0,sz:z});
+const size=n=>n.t=='d'?4096:n.sz??new TextEncoder().encode(n.x).length;
+const LOG=(()=>{const r=[],ip=['192.168.1.10','192.168.1.22','10.0.0.5','203.0.113.77'],u=['ayse','mehmet','zeynep','admin'];
+for(let i=0;i<40;i++){const k=[0,3,1,3,2,3,0,1,3,2][i%10],bad=k==3||i%9==4;r.push(`2026-12-20 ${String(8+(i/6|0)).padStart(2,'0')}:${String(i%6*10+i%7).padStart(2,'0')} ${ip[k]} ${bad?'BASARISIZ':'BASARILI'} ${u[k]}`)}return r.join('\n')+'\n'})();
+const SRV=Array.from({length:30},(_,i)=>`[${String(i+1).padStart(2,'0')}] `+(i%10==6?'ERROR veritabanı bağlantısı koptu':i%7==3?'WARNING disk doluluğu yüksek':i==21?'error zaman aşımı':'INFO istek işlendi')).join('\n')+'\n';
+function yeni(){
+ const home=Dz({
+  'merhaba.txt':Ds('Merhaba! Linux dünyasına hoş geldin.\nBu dosyayı terminalden okuyorsun.\n'),
+  'sehirler.txt':Ds('Nevşehir\nKonya\nAnkara\nKonya\nİzmir\nNevşehir\nKonya\nAnkara\n'),
+  belgeler:Dz({'notlar.txt':Ds('Linux notları\n1. pwd nerede olduğumu gösterir\n2. ls dosyaları listeler\n3. cd dizin değiştirir\n'),'odev.txt':Ds('Ödev: 10 Linux komutu öğren.\n')}),
+  indirilenler:Dz({'kitap.pdf':Ds('%PDF ikili veri',0o644,'ogrenci',2411724),'resim.jpg':Ds('JPEG ikili veri',0o644,'ogrenci',845312)}),
+  kayitlar:Dz({'giris.log':Ds(LOG),'sunucu.log':Ds(SRV)}),
+  '.bashrc':Ds('# bash ayarları\nexport EDITOR=nano\n'),
+  '.gizli_not':Ds('Beni ls -a ile buldun!\n')});
+ const R=(c,m)=>Dz(c,m,'root'),r=(x,m,z)=>Ds(x,m,'root',z);
+ S={user:'ogrenci',cwd:HOME,old:HOME,env:{HOME,USER:'ogrenci',SHELL:'/bin/bash',PATH:'/usr/local/bin:/usr/bin:/bin',PWD:HOME},code:0,hist:[],pk:{},upd:false,pos:[],depth:0,ui:null,
+ procs:[[1,'root',0,.4,'/sbin/init'],[412,'root',0,.2,'/usr/sbin/sshd'],[655,'root',0,.1,'/usr/sbin/cron'],[1200,'ogrenci',0,.3,'-bash']].map(([pid,u,cpu,mem,cmd])=>({pid,u,cpu,mem,cmd})),
+ fs:R({bin:R({bash:r('',0o755,1396520),ls:r('',0o755,138208)}),boot:R(),dev:R({null:r('',0o666)}),
+  etc:R({hostname:r('linux-lab\n'),hosts:r('127.0.0.1 localhost\n127.0.1.1 linux-lab\n'),passwd:r('root:x:0:0:root:/root:/bin/bash\nsshd:x:110:65534::/run/sshd:/usr/sbin/nologin\nogrenci:x:1000:1000:Öğrenci:/home/ogrenci:/bin/bash\n'),shadow:r('root:!:20000:0:99999:7:::\nogrenci:(parola özeti burada durur):20000:0:99999:7:::\n',0o640),'os-release':r('PRETTY_NAME="Linux Lab (simülasyon)"\nID=lab\n')}),
+  home:R({ogrenci:home}),opt:R(),root:R({},0o700),tmp:R({},0o777),usr:R({bin:R(),local:R({bin:R()})}),var:R({log:R({syslog:r('Dec 20 08:00:01 linux-lab cron[655]: basladi\nDec 20 08:02:13 linux-lab sshd[412]: dinleniyor: port 22\n')})})})};
+}
+const seg=p=>{const a=(p[0]=='/'?p:S.cwd+'/'+p).split('/'),r=[];for(const s of a){if(!s||s=='.')continue;s=='..'?r.pop():r.push(s)}return r};
+const abs=p=>'/'+seg(p).join('/');
+const can=(n,b)=>S.user=='root'||((n.o==S.user?n.m>>6:n.g==S.user?n.m>>3:n.m)&b)==b;
+function look(p,fol=true,h=0){if(p==='')throw E(NOENT);let n=S.fs;const s=seg(p);
+ for(let i=0;i<s.length;i++){if(n.t!='d')throw E('Not a directory');if(!can(n,1))throw E(DENY);n=Object.hasOwn(n.c,s[i])?n.c[s[i]]:null;if(!n)throw E(NOENT);
+  if(n.t=='l'&&(fol||i<s.length-1)){if(h>8)throw E('Too many levels of symbolic links');n=look(n.x[0]=='/'?n.x:'/'+s.slice(0,i).join('/')+'/'+n.x,true,h+1)}}
+ if(p.endsWith('/')&&n.t=='f')throw E('Not a directory');return n}
+const at=(p,f)=>{try{return look(p,f)}catch{return null}};
+function par(p){const s=seg(p),name=s.pop();if(!name)throw E('Is a directory');const d=look('/'+s.join('/'));if(d.t!='d')throw E('Not a directory');return{d,name}}
+function readF(p){const n=look(p);if(n.t=='d')throw E('Is a directory');if(!can(n,4))throw E(DENY);return n.x}
+function put(p,node){const{d,name}=par(p);if(!can(d,3))throw E(DENY);d.c[name]=node;d.d=Date.now()}
+function del(p){const{d,name}=par(p);if(!can(d,3))throw E(DENY);delete d.c[name];d.d=Date.now()}
+function writeF(p,x,app){if(abs(p)=='/dev/null')return;const n=at(p);if(n){if(n.t=='d')throw E('Is a directory');if(!can(n,2))throw E(DENY);n.x=app?n.x+x:x;delete n.sz;delete n.arc;n.d=Date.now()}else{if(p.endsWith('/'))throw E('Is a directory');put(p,{...Ds(x,0o644,S.user),d:Date.now()})}}
+const clone=n=>{const c=structuredClone(n);(function f(n){n.o=n.g=S.user;n.d=Date.now();if(n.t=='d')Object.values(n.c).forEach(f)})(c);return c};
+const kids=n=>Object.keys(n.c).sort((a,b)=>a.replace(/^\./,'').localeCompare(b.replace(/^\./,''),'tr'));
+const base=p=>seg(p).at(-1)||'/', join=(a,b)=>a.endsWith('/')?a+b:a+'/'+b;
+const perm=n=>({d:'d',l:'l',f:'-'}[n.t])+[6,3,0].map(s=>{const b=n.m>>s;return(b&4?'r':'-')+(b&2?'w':'-')+(b&1?'x':'-')}).join('');
+const AY='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),p2=n=>String(n).padStart(2,'0');
+const tarih=t=>{const d=new Date(t);return`${AY[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const hum=b=>{if(b<1024)return''+b;let i=0;while(b>=1024&&i<4){b/=1024;i++}return(b<10?(Math.ceil(b*10)/10).toFixed(1):Math.ceil(b))+' KMGT'[i]};
+const globRe=(g,i)=>{let r='';for(let k=0;k<g.length;k++){const c=g[k];if(c=='\x02'){k++;r+=(g[k]||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}else if(c=='*')r+='.*';else if(c=='?')r+='.';else if(c=='['&&g.indexOf(']',k+2)>0){const e=g.indexOf(']',k+2);r+='['+g.slice(k+1,e).replace(/^!/,'^').replace(/\\/g,'\\\\')+']';k=e}else r+=c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}return new RegExp('^'+r+'$',i?'iu':'u')};
+/*sözdizimi*/
+function lex(s){const t=[];let i=0;
+ while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}if(c=='#'&&(!i||/\s/.test(s[i-1])))break;
+  let m=/^(2>&1|&>|2>>|2>|&&|\|\||>>|[|;<>&])/.exec(s.slice(i));if(m){t.push({op:m[0]});i+=m[0].length;continue}
+  let w='';while(i<s.length&&!/[\s|;<>&]/.test(s[i])){const q=s[i];
+   if(q=='\\'){w+=s.slice(i,i+2);i+=2}
+   else if(q=="'"||q=='"'){let j=i+1;while(j<s.length&&s[j]!=q){if(q=='"'&&s[j]=='\\')j++;j++}if(j>=s.length)throw E(`unexpected EOF while looking for matching \`${q}'`);w+=s.slice(i,j+1);i=j+1}
+   else if(q=='$'&&s[i+1]=='('){let j=i+2,d=1;while(j<s.length&&d){if(s[j]=='(')d++;if(s[j]==')')d--;j++}if(d)throw E("unexpected EOF while looking for matching `)'");w+=s.slice(i,j);i=j}
+   else{w+=q;i++}}
+  t.push({w})}return t}
+const qz=s=>s.replace(/[*?[\]{},~\x02]/g,'\x02$&'),uq=s=>s.replace(/\x02([\s\S])/g,'$1');
+function subst(s,i){/*$ ifadesi: [değer, yeni i]*/
+ if(s[i+1]=='('){if(s[i+2]=='(')throw E('$(( )) aritmetiği lab terminalinde desteklenmiyor');let j=i+2,d=1;while(j<s.length&&d){if(s[j]=='(')d++;if(s[j]==')')d--;j++}const r=run(s.slice(i+2,j-1));return[r.out.replace(/\n+$/,''),j]}
+ const m=/^\$(?:\{(\w+)\}|([A-Za-z_]\w*)|([0-9?#@*$]))/.exec(s.slice(i));if(!m)return['$',i+1];const k=m[1]||m[2]||m[3];
+ return[k=='?'?''+S.code:k=='#'?''+Math.max(0,S.pos.length-1):k=='@'||k=='*'?S.pos.slice(1).join(' '):k=='$'?'1200':/^\d$/.test(k)?S.pos[k]??(k=='0'?'bash':''):S.env[k]??'',i+m[0].length]}
+function brace(w){for(let i=0;i<w.length;i++){if(w[i]=='\x02'){i++;continue}if(w[i]=='{'){const j=w.indexOf('}',i);if(j<0)break;const b=w.slice(i+1,j),r=/^(\d+)\.\.(\d+)$/.exec(b);let a;if(r&&Math.abs(r[2]-r[1])<500){a=[];const x=+r[1],y=+r[2];for(let k=x;x<=y?k<=y:k>=y;k+=x<=y?1:-1)a.push(''+k)}else if(b.includes(','))a=b.split(',');if(a)return a.flatMap(z=>brace(w.slice(0,i)+z+w.slice(j+1)))}}return[w]}
+function expand(raw,noglob){let w='',q=false;
+ for(let i=0;i<raw.length;){const c=raw[i];
+  if(c=='\\'){w+='\x02'+(raw[i+1]??'');i+=2}
+  else if(c=="'"){const j=raw.indexOf("'",i+1);w+=qz(raw.slice(i+1,j));q=true;i=j+1}
+  else if(c=='"'){i++;q=true;while(raw[i]!='"'){if(raw[i]=='\\'&&/["\\$`]/.test(raw[i+1])){w+=qz(raw[i+1]);i+=2}else if(raw[i]=='$'){const[v,j]=subst(raw,i);w+=qz(v);i=j}else w+=qz(raw[i++])}i++}
+  else if(c=='$'){const[v,j]=subst(raw,i);w+=v;i=j}
+  else{w+=c;i++}}
+ if(/^~(\/|$)/.test(w))w=(S.user=='root'?'/root':HOME)+w.slice(1);
+ if(!w&&!q)return[];if(noglob)return[uq(w)];
+ return brace(w).flatMap(w=>{if(!/(^|[^\x02])[*?[]/.test(w))return[uq(w)];
+  const P=w.split('/');let L=[w[0]=='/'?'/':''];const ps=P.filter((x,i)=>x||i==0&&w[0]!='/');
+  ps.forEach((s,i)=>{const last=i==ps.length-1;L=L.flatMap(b=>{const g=/(^|[^\x02])[*?[]/.test(s);if(!g){const p=b+uq(s);return at(p)?[last?p:p+'/']:[]}
+   const n=at(b||'.');if(!n||n.t!='d'||!can(n,4))return[];const re=globRe(s);return kids(n).filter(k=>re.test(k)&&(s[0]=='.'||k[0]!='.')&&(last||n.c[k].t=='d')).map(k=>b+k+(last?'':'/'))})});
+  return L.length?L:[uq(w)]})}
+function run(line,tty=false){const segs=[];let out='';if(++S.depth>12){S.depth=0;throw E('çok fazla iç içe çağrı')}
+ try{const t=lex(line);let i=0,skip=false;
+ const ERRP=tk=>E("syntax error near unexpected token `"+(tk?tk.op:'newline')+"'");
+ while(i<t.length){const pl=[];let cur={w:[],r:[]},end=null;
+  for(;i<t.length;i++){const k=t[i];if(k.w!==undefined){cur.w.push(k.w);continue}
+   if(['>','>>','<','2>','2>>','&>'].includes(k.op)){const f=t[++i];if(!f||f.w===undefined)throw ERRP(f);cur.r.push([k.op,f.w]);continue}
+   if(k.op=='2>&1'){cur.r.push(['2>&1']);continue}
+   if(!cur.w.length&&!cur.r.length)throw ERRP(k);
+   if(k.op=='|'){pl.push(cur);cur={w:[],r:[]};if(i==t.length-1)throw ERRP();continue}
+   end=k.op;i++;break}
+  pl.push(cur);if((end=='&&'||end=='||')&&i>=t.length)throw ERRP();
+  if(!skip){let inp=null;pl.forEach((c,j)=>{const last=j==pl.length-1,io={in:inp,out:'',err:'',tty:tty&&last&&!c.r.some(r=>r[0][0]=='>'||r[0]=='&>'),bg:end=='&'};
+    let u=S.user;try{for(const r of c.r)if(r[0]=='<'){const p=expand(r[1])[0];try{io.in=readF(p)}catch(e){throw E(p+': '+e.message)}}
+     const w=[...c.w];const as=[];while(w.length&&/^[A-Za-z_]\w*=/.test(w[0])){const a=w.shift(),k=a.indexOf('=');as.push([a.slice(0,k),expand(a.slice(k+1),1)[0]??''])}
+     if(!w.length)as.forEach(([k,v])=>S.env[k]=v);
+     /*yönlendirme dosyası komuttan önce açılır*/
+     const a=w.flatMap(x=>expand(x));const outs=c.r.filter(r=>/>/.test(r[0])&&r[1]).map(r=>[r[0],expand(r[1])[0]]);
+     for(const[o,p]of outs)try{if(!p)throw E('ambiguous redirect');writeF(p,'',o.endsWith('>>'))}catch(e){throw E(p+': '+e.message)}
+     S.code=a.length?call(a,io)??(io.err?1:0):0;
+     if(c.r.some(r=>r[0]=='2>&1')){io.out=io.err+io.out;io.err=''}
+     for(const[o,p]of outs){if(o[0]=='2'){writeF(p,io.err,true);io.err=''}else if(o=='&>'){writeF(p,io.err+io.out,true);io.out=io.err=''}else{const v=S.user;S.user=u;writeF(p,io.out,true);S.user=v;io.out=''}}
+    }catch(e){if(!e.sh)throw e;io.err+='bash: '+e.message+'\n';S.code=1}
+    if(io.err)segs.push(['e',io.err]);inp=io.out;if(last&&io.out){segs.push(['o',io.out]);out+=io.out}})}
+  skip=end=='&&'?S.code!=0:end=='||'?S.code==0:false}
+ }catch(e){if(!e.sh)throw e;segs.push(['e','bash: '+e.message+'\n']);S.code=2}
+ S.depth=Math.max(0,S.depth-1);return{segs,out,err:segs.filter(s=>s[0]=='e').map(s=>s[1]).join(''),code:S.code}}
+function opt(a,io,cmd,ok,val=''){const f={},r=[];let end=false;for(let i=0;i<a.length;i++){const x=a[i];if(end||x=='-'||x[0]!='-'){r.push(x);continue}if(x=='--'){end=true;continue}
+  if(x.startsWith('--')){const l={'--all':'a','--recursive':'r','--force':'f','--parents':'p','--human-readable':'h','--ignore-case':'i','--verbose':'v'}[x];if(l&&ok.includes(l)){f[l]=1;continue}throw E(`${cmd}: unrecognized option '${x}'`)}
+  for(let j=1;j<x.length;j++){const c=x[j];if(val.includes(c)){f[c]=x.slice(j+1)||a[++i];if(f[c]===undefined)throw E(`${cmd}: option requires an argument -- '${c}'`);break}if(!ok.includes(c))throw E(`${cmd}: invalid option -- '${c}'`);f[c]=1}}return{f,r}}
+const renk=(n,k)=>n.t=='d'?`\x1b[d]${k}\x1b[0]`:n.t=='l'?`\x1b[l]${k}\x1b[0]`:n.m&0o111?`\x1b[x]${k}\x1b[0]`:k;
+const nl=s=>s&&!s.endsWith('\n')?s+'\n':s, lines=s=>s?s.replace(/\n$/,'').split('\n'):[];
+/*dosya ya da stdin okuyan komutlar*/
+const girdi=(cmd,r,io,fn)=>{if(!r.length){if(io.in===null)return io.err+=`${cmd}: dosya adı bekleniyor (gerçek Linux'ta klavyeden girdi beklerdi)\n`;return fn(io.in,'',0)}r.forEach((p,i)=>{let x;try{x=p=='-'?io.in||'':readF(p)}catch(e){io.err+=`${cmd}: ${p}: ${e.message}\n`;return}fn(x,p,i)})};
+const need=(cmd,r,n=1)=>{if(r.length<n)throw E(r.length?`${cmd}: missing destination file operand after '${r[0]}'`:`${cmd}: missing operand`)};
+const PAKET={tree:'dizinleri ağaç biçiminde gösterir',htop:'etkileşimli süreç izleyici',git:'sürüm kontrol sistemi',curl:'URL ile veri aktarımı',nmap:'ağ tarayıcı',vim:'metin düzenleyici'};
+const C={
+ pwd(a,io){io.out=S.cwd+'\n'},
+ whoami(a,io){io.out=S.user+'\n'},
+ hostname(a,io){io.out=a[0]=='-I'?'192.168.1.50\n':'linux-lab\n'},
+ echo(a,io){let n=0,e=0;while(/^-[neE]+$/.test(a[0]||'')){if(a[0].includes('n'))n=1;if(a[0].includes('e'))e=1;a.shift()}let s=a.join(' ');if(e)s=s.replace(/\\n/g,'\n').replace(/\\t/g,'\t');io.out=s+(n?'':'\n')},
+ date(a,io){const d=new Date(),g='Sun Mon Tue Wed Thu Fri Sat'.split(' ');const m={Y:d.getFullYear(),m:p2(d.getMonth()+1),d:p2(d.getDate()),H:p2(d.getHours()),M:p2(d.getMinutes()),S:p2(d.getSeconds())};m.F=`${m.Y}-${m.m}-${m.d}`;m.T=`${m.H}:${m.M}:${m.S}`;io.out=(a[0]?.[0]=='+'?a[0].slice(1).replace(/%([YmdHMSFT])/g,(_,k)=>m[k]):`${g[d.getDay()]} ${AY[d.getMonth()]} ${d.getDate()} ${m.T} ${m.Y}`)+'\n'},
+ cal(a,io){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),s=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let o='   '+d.toLocaleDateString('tr',{month:'long',year:'numeric'})+'\nPt Sa Ça Pe Cu Ct Pz\n'+'   '.repeat(s);for(let i=1;i<=n;i++)o+=String(i).padStart(2)+((i+s)%7?' ':'\n');io.out=nl(o)},
+ clear(){S.ui={clear:1}},
+ uname(a,io){io.out=a.some(x=>x.includes('a'))?'Linux linux-lab 6.8.0-lab #1 SMP x86_64 GNU/Linux\n':a.some(x=>x.includes('r'))?'6.8.0-lab\n':'Linux\n'},
+ uptime(a,io){const d=new Date();io.out=` ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} up 5 days,  3:12,  1 user,  load average: 0.12, 0.08, 0.05\n`},
+ ls(a,io){const{f,r}=opt(a,io,'ls','alhRd1trASF');if(!r.length)r.push('.');
+  const row=(L)=>{if(f.t)L.sort((x,y)=>y[1].d-x[1].d);if(f.S)L.sort((x,y)=>size(y[1])-size(x[1]));if(f.r)L.reverse();const nm=([k,n])=>(io.tty?renk(n,k):k)+(f.F&&n.t=='d'?'/':'');
+   if(f.l){const w=Math.max(0,...L.map(x=>String(f.h?hum(size(x[1])):size(x[1])).length)),wo=Math.max(0,...L.map(x=>x[1].o.length)),wg=Math.max(0,...L.map(x=>x[1].g.length));return L.map(x=>{const n=x[1];return`${perm(n)} ${n.t=='d'?2+Object.values(n.c).filter(k=>k.t=='d').length:1} ${n.o.padEnd(wo)} ${n.g.padEnd(wg)} ${String(f.h?hum(size(n)):size(n)).padStart(w)} ${tarih(n.d)} ${nm(x)}${n.t=='l'?' -> '+n.x:''}\n`}).join('')}
+   return L.length?L.map(nm).join(io.tty&&!f[1]?'  ':'\n')+'\n':''};
+  const fl=[],ds=[];for(const p of r)try{const n=look(p,!f.l);(n.t=='d'&&!f.d?ds:fl).push([p,n])}catch(e){io.err+=`ls: cannot access '${p}': ${e.message}\n`}
+  io.out=row(fl);const many=r.length>1||f.R;const dir=(p,n)=>{if(!can(n,4)){io.err+=`ls: cannot open directory '${p}': ${DENY}\n`;return}let L=kids(n).filter(k=>f.a||f.A||k[0]!='.').map(k=>[k,n.c[k]]);if(f.a)L=[['.',n],['..',at(join(p,'..'))||n],...L];
+   io.out+=(many?(io.out?'\n':'')+p+':\n':'')+(f.l?`total ${L.reduce((s,x)=>s+Math.ceil(size(x[1])/4096)*4,0)}\n`:'')+row(L);if(f.R)for(const k of kids(n))if(n.c[k].t=='d'&&(f.a||k[0]!='.'))dir(join(p,k),n.c[k])};
+  ds.forEach(x=>dir(...x));return io.err?2:0},
+ cd(a){if(a.length>1)throw E('cd: too many arguments');let p=a[0]??(S.user=='root'?'/root':HOME);if(p=='-')p=S.old;let n;try{n=look(p);if(n.t!='d')throw E('Not a directory');if(!can(n,1))throw E(DENY)}catch(e){throw E(`cd: ${p}: ${e.message}`)}S.old=S.cwd;S.cwd=S.env.PWD=abs(p)},
+ mkdir(a,io){const{f,r}=opt(a,io,'mkdir','pv');need('mkdir',r);for(const p of r)try{if(f.p){let q=p[0]=='/'?'/':'';for(const s of p.split('/').filter(Boolean)){q+=s;const n=at(q);if(!n)put(q,{...Dz({},0o755,S.user),d:Date.now()});else if(n.t!='d')throw E('Not a directory');q+='/'}}else{if(at(p))throw E('File exists');put(p,{...Dz({},0o755,S.user),d:Date.now()})}if(f.v)io.out+=`mkdir: created directory '${p}'\n`}catch(e){io.err+=`mkdir: cannot create directory '${p}': ${e.message}\n`}},
+ rmdir(a,io){need('rmdir',a);for(const p of a)try{const n=look(p);if(n.t!='d')throw E('Not a directory');if(kids(n).length)throw E('Directory not empty');del(p)}catch(e){io.err+=`rmdir: failed to remove '${p}': ${e.message}\n`}},
+ touch(a,io){if(!a.length)throw E('touch: missing file operand');for(const p of a)try{const n=at(p);if(n)n.d=Date.now();else writeF(p,'')}catch(e){io.err+=`touch: cannot touch '${p}': ${e.message}\n`}},
+ rm(a,io){const{f,r}=opt(a,io,'rm','rRfiv');if(!f.f)need('rm',r);for(const p of r)try{if((f.r||f.R)&&abs(p)=='/'){io.err+="rm: it is dangerous to operate recursively on '/'\n";continue}const n=look(p,false);if(n.t=='d'&&!f.r&&!f.R)throw E('Is a directory');if(n.t=='d'&&(S.cwd+'/').startsWith(abs(p)+'/')){io.err+=`rm: refusing to remove '.' or '..' directory: skipping '${p}'\n`;continue}del(p);if(f.v)io.out+=`removed '${p}'\n`}catch(e){if(!(f.f&&e.message==NOENT))io.err+=`rm: cannot remove '${p}': ${e.message}\n`}},
+ cp(a,io){const{f,r}=opt(a,io,'cp','rRafipv');need('cp',r,2);const h=r.pop(),hn=at(h);if(r.length>1&&hn?.t!='d')throw E(`cp: target '${h}': Not a directory`);for(const p of r)try{const n=look(p);if(n.t=='d'&&!(f.r||f.R||f.a)){io.err+=`cp: -r not specified; omitting directory '${p}'\n`;continue}if(n.t=='f'&&!can(n,4))throw E(DENY);const q=hn?.t=='d'?join(h,base(p)):h;if(abs(q)==abs(p)){io.err+=`cp: '${p}' and '${q}' are the same file\n`;continue}if(n.t=='d'&&(abs(q)+'/').startsWith(abs(p)+'/')){io.err+=`cp: cannot copy a directory, '${p}', into itself, '${q}'\n`;continue}put(q,clone(n));if(f.v)io.out+=`'${p}' -> '${q}'\n`}catch(e){io.err+=`cp: cannot copy '${p}': ${e.message}\n`}},
+ mv(a,io){const{f,r}=opt(a,io,'mv','fivn');need('mv',r,2);const h=r.pop(),hn=at(h);if(r.length>1&&hn?.t!='d')throw E(`mv: target '${h}': Not a directory`);for(const p of r)try{const n=look(p,false);const q=hn?.t=='d'?join(h,base(p)):h;if(abs(q)==abs(p)){io.err+=`mv: '${p}' and '${q}' are the same file\n`;continue}if((abs(q)+'/').startsWith(abs(p)+'/')){io.err+=`mv: cannot move '${p}' to a subdirectory of itself, '${q}'\n`;continue}if(!can(par(p).d,3))throw E(DENY);put(q,n);del(p);if(f.v)io.out+=`renamed '${p}' -> '${q}'\n`}catch(e){io.err+=`mv: cannot move '${p}': ${e.message}\n`}},
+ ln(a,io){const{f,r}=opt(a,io,'ln','sf');need('ln',r,2);if(!f.s)throw E('ln: lab terminalinde yalnızca sembolik bağ (ln -s) var');if(at(r[1],false)&&!f.f)throw E(`ln: failed to create symbolic link '${r[1]}': File exists`);put(r[1],{t:'l',x:r[0],m:0o777,o:S.user,g:S.user,d:Date.now(),sz:r[0].length})},
+ cat(a,io){const{f,r}=opt(a,io,'cat','n');let k=0;girdi('cat',r,io,x=>io.out+=f.n?lines(x).map(l=>String(++k).padStart(6)+'  '+l+'\n').join(''):x)},
+ less(a,io){const{r}=opt(a,io,'less','NSR');girdi('less',r,io,x=>io.out+=x);if(io.tty&&!io.err)io.out=nl(io.out)+'(END)  Not: gerçek less ekranı kaplar; boşluk ilerletir, q ile çıkılır.\n'},
+ head(a,io){return bas('head',a,io)},tail(a,io){return bas('tail',a,io)},
+ wc(a,io){const{f,r}=opt(a,io,'wc','lwcm');const all=!f.l&&!f.w&&!f.c&&!f.m,T=[0,0,0];const pr=(v,p)=>{const o=[];if(all||f.l)o.push(v[0]);if(all||f.w)o.push(v[1]);if(all||f.c||f.m)o.push(v[2]);io.out+=(o.length>1?o.map(z=>String(z).padStart(3)).join(' '):o[0])+(p?' '+p:'')+'\n'};girdi('wc',r,io,(x,p)=>{const v=[(x.match(/\n/g)||[]).length,(x.match(/\S+/g)||[]).length,f.m?[...x].length:new TextEncoder().encode(x).length];v.forEach((z,i)=>T[i]+=z);pr(v,p)});if(r.length>1)pr(T,'total')},
+ sort(a,io){const{f,r}=opt(a,io,'sort','rnuh','kt');let L=[];girdi('sort',r,io,x=>L.push(...lines(x)));const key=l=>f.k?l.trim().split(f.t||/\s+/).slice(parseInt(f.k)-1).join(' '):l;L.sort((x,y)=>f.n||f.h?(parseFloat(key(x))||0)-(parseFloat(key(y))||0)||x.localeCompare(y,'tr'):key(x).localeCompare(key(y),'tr'));if(f.r)L.reverse();if(f.u)L=[...new Set(L)];io.out=L.map(l=>l+'\n').join('')},
+ uniq(a,io){const{f,r}=opt(a,io,'uniq','cdu');girdi('uniq',r,io,x=>{const G=[];for(const l of lines(x))G.at(-1)?.[0]===l?G.at(-1)[1]++:G.push([l,1]);io.out+=G.filter(g=>(!f.d||g[1]>1)&&(!f.u||g[1]==1)).map(g=>(f.c?String(g[1]).padStart(7)+' ':'')+g[0]+'\n').join('')})},
+ cut(a,io){const{f,r}=opt(a,io,'cut','s','dfc');if(!f.f&&!f.c)throw E('cut: you must specify a list of bytes, characters, or fields');const rs=(f.f||f.c).split(',').map(x=>{const m=/^(\d*)(-?)(\d*)$/.exec(x)||[];return[+(m[1]||1),m[2]?+(m[3]||1e9):+m[1]]});const ok=i=>rs.some(([x,y])=>i>=x&&i<=y);girdi('cut',r,io,x=>io.out+=lines(x).map(l=>{if(f.c)return[...l].filter((_,i)=>ok(i+1)).join('');const d=f.d||'\t';return l.includes(d)?l.split(d).filter((_,i)=>ok(i+1)).join(d):l}).map(l=>l+'\n').join(''))},
+ tr(a,io){const del=a[0]=='-d';if(del)a.shift();const ex=s=>(s||'').replace(/\\n/g,'\n').replace(/(.)-(.)/g,(_,x,y)=>{let o='';for(let i=x.charCodeAt(0);i<=y.charCodeAt(0);i++)o+=String.fromCharCode(i);return o});const x=[...ex(a[0])],y=[...ex(a[1])];if(!x.length||!del&&!y.length)throw E('tr: missing operand');io.out=[...(io.in||'')].map(c=>{const i=x.indexOf(c);return i<0?c:del?'':y[Math.min(i,y.length-1)]}).join('')},
+ tee(a,io){const{f,r}=opt(a,io,'tee','a');for(const p of r)try{writeF(p,io.in||'',f.a)}catch(e){io.err+=`tee: ${p}: ${e.message}\n`}io.out=io.in||''},
+ grep(a,io){const{f,r}=opt(a,io,'grep','inrRvclEwoqHhF','e');const pat=f.e??r.shift();if(pat===undefined)throw E('Usage: grep [OPTION]... PATTERNS [FILE]...');let s=f.F?pat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):f.E?pat:pat.replace(/\\?[+?|(){}]/g,m=>m[0]=='\\'?m[1]:'\\'+m);if(f.w)s=`(?<![\\p{L}\\p{N}_])(?:${s})(?![\\p{L}\\p{N}_])`;let re;try{re=new RegExp(s,(f.i?'i':'')+'gu')}catch{throw E('grep: geçersiz arama deseni')}
+  let hit=0;const rec=f.r||f.R;const one=(x,p,many)=>{const L=lines(x).map((l,i)=>[i+1,l]).filter(([,l])=>(l.search(re)>=0)!=!!f.v);hit+=L.length;if(f.q)return;const pre=many&&!f.h||f.H?p+':':'';if(f.l){if(L.length)io.out+=p+'\n';return}if(f.c){io.out+=pre+L.length+'\n';return}for(const[i,l]of L){const h=pre+(f.n?i+':':'');if(f.o&&!f.v)for(const m of l.match(re))io.out+=h+m+'\n';else io.out+=h+(io.tty&&!f.v?l.replace(re,m=>m?`\x1b[m]${m}\x1b[0]`:m):l)+'\n'}};
+  if(!r.length&&!rec){girdi('grep',r,io,x=>one(x,'(standard input)',false));return hit?0:1}
+  if(!r.length)r.push('.');const go=(p,many)=>{let n;try{n=look(p);if(n.t=='d'){if(!rec){io.err+=`grep: ${p}: Is a directory\n`;return}kids(n).forEach(k=>go(join(p,k),true));return}if(!can(n,4))throw E(DENY);one(n.x,p,many)}catch(e){if(!e.sh)throw e;io.err+=`grep: ${p}: ${e.message}\n`}};r.forEach(p=>go(p,r.length>1));return io.err?2:hit?0:1},
+ find(a,io){const ps=[];while(a.length&&a[0][0]!='-')ps.push(a.shift());if(!ps.length)ps.push('.');const T=[];let max=1e9,dl=false;while(a.length){const k=a.shift(),v=()=>{if(!a.length)throw E(`find: missing argument to \`${k}'`);return a.shift()};if(k=='-name'||k=='-iname'){const re=globRe(v(),k=='-iname');T.push((n,p)=>re.test(p.split('/').at(-1)))}else if(k=='-type'){const t=v();T.push(n=>n.t==t)}else if(k=='-maxdepth')max=+v();else if(k=='-empty')T.push(n=>n.t=='d'?!kids(n).length:!size(n));else if(k=='-user'){const u=v();T.push(n=>n.o==u)}else if(k=='-size'){const m=/^([+-]?)(\d+)([ckMG]?)$/.exec(v());if(!m)throw E('find: invalid argument to `-size\'');const u={c:1,k:1024,M:1048576,G:1073741824,'':512}[m[3]];T.push(n=>{const s=Math.ceil(size(n)/u);return m[1]=='+'?s>+m[2]:m[1]=='-'?s<+m[2]:s==+m[2]})}else if(k=='-print');else if(k=='-delete')dl=true;else throw E(`find: unknown predicate \`${k}'`)}
+  const go=(p,n,d)=>{const m=T.every(t=>t(n,p));if(m&&!dl)io.out+=p+'\n';if(n.t=='d'&&d<max){if(!can(n,5))io.err+=`find: '${p}': ${DENY}\n`;else kids(n).forEach(k=>go(join(p,k),n.c[k],d+1))}if(m&&dl&&p!='.')try{del(p)}catch(e){io.err+=`find: cannot delete '${p}': ${e.message}\n`}};for(const p of ps)try{go(p,look(p),0)}catch(e){if(!e.sh)throw e;io.err+=`find: '${p}': ${e.message}\n`}},
+ sed(a,io){const{f,r}=opt(a,io,'sed','inE','e');const e=f.e??r.shift(),m=/^s(.)((?:\\.|(?!\1).)*)\1((?:\\.|(?!\1).)*)\1([gi]*)$/.exec(e||'');if(!m)throw E("sed: lab terminali yalnızca 's/eski/yeni/g' biçimini destekliyor");const re=new RegExp(m[2],m[4].includes('i')?(m[4].includes('g')?'gi':'i'):m[4]);girdi('sed',r,io,(x,p)=>{const y=lines(x).map(l=>l.replace(re,m[3])+'\n').join('');f.i?writeF(p,y):io.out+=y})},
+ awk(a,io){const{f,r}=opt(a,io,'awk','','F');const m=/^\{\s*print\s*(.*?)\s*\}$/.exec(r.shift()||'');if(!m)throw E("awk: lab terminali yalnızca '{print $1, $2}' biçimini destekliyor");girdi('awk',r,io,x=>io.out+=lines(x).map(l=>{const w=f.F?l.split(f.F):l.trim().split(/\s+/);return m[1]?m[1].split(',').map(k=>{k=k.trim();return k=='$0'?l:k=='$NF'?w.at(-1):/^\$\d+$/.test(k)?w[k.slice(1)-1]??'':k.replace(/^"|"$/g,'')}).join(' '):l}).map(l=>l+'\n').join(''))},
+ chmod(a,io){let R=false;if(a[0]=='-R'){R=true;a.shift()}const mo=a.shift();if(!mo||!a.length)throw E('chmod: missing operand'+(mo?` after '${mo}'`:''));const calc=m=>{if(/^[0-7]{3,4}$/.test(mo))return parseInt(mo,8)&0o777;for(const p of mo.split(',')){const q=/^([ugoa]*)([+\-=])([rwx]*)$/.exec(p);if(!q)throw E(`chmod: invalid mode: '${mo}'`);const b=(q[3].includes('r')?4:0)|(q[3].includes('w')?2:0)|(q[3].includes('x')?1:0);for(const w of!q[1]||q[1].includes('a')?'ugo':q[1]){const s={u:6,g:3,o:0}[w];if(q[2]=='+')m|=b<<s;else if(q[2]=='-')m&=~(b<<s);else m=m&~(7<<s)|b<<s}}return m};
+  const go=(n,p)=>{if(S.user!='root'&&n.o!=S.user){io.err+=`chmod: changing permissions of '${p}': Operation not permitted\n`;return}n.m=calc(n.m);if(R&&n.t=='d')for(const k in n.c)go(n.c[k],join(p,k))};for(const p of a){let n;try{n=look(p)}catch(e){io.err+=`chmod: cannot access '${p}': ${e.message}\n`;continue}go(n,p)}},
+ chown(a,io){let R=false;if(a[0]=='-R'){R=true;a.shift()}const o=a.shift();if(!o||!a.length)throw E('chown: missing operand');const[u,g]=o.split(':');if(u&&!kullanici(u))throw E(`chown: invalid user: '${o}'`);const go=(n,p)=>{if(S.user!='root'){io.err+=`chown: changing ownership of '${p}': Operation not permitted\n`;return}if(u)n.o=u;if(g)n.g=g;if(R&&n.t=='d')for(const k in n.c)go(n.c[k],join(p,k))};for(const p of a){let n;try{n=look(p)}catch(e){io.err+=`chown: cannot access '${p}': ${e.message}\n`;continue}go(n,p)}},
+ stat(a,io){need('stat',a);for(const p of a)try{const n=look(p);io.out+=`  File: ${p}\n  Size: ${size(n)}\t${{d:'directory',f:'regular file'}[n.t]}\nAccess: (0${n.m.toString(8)}/${perm(n)})  Uid: ${n.o}   Gid: ${n.g}\nModify: ${tarih(n.d)}\n`}catch(e){io.err+=`stat: cannot statx '${p}': ${e.message}\n`}},
+ file(a,io){need('file',a);for(const p of a){const n=at(p);io.out+=`${p}: ${!n?`cannot open (${NOENT})`:n.t=='d'?'directory':n.arc?'gzip compressed data':/\.pdf$/.test(p)?'PDF document':/\.jpg$/.test(p)?'JPEG image data':!size(n)?'empty':n.x.startsWith('#!')?'Bourne-Again shell script, Unicode text':'Unicode text, UTF-8 text'}\n`}},
+ id(a,io){const u=a[0]||S.user,k=kullanici(u);if(!k)throw E(`id: '${u}': no such user`);io.out=`uid=${k}(${u}) gid=${k}(${u}) groups=${k}(${u})${u=='ogrenci'?',27(sudo)':''}\n`},
+ groups(a,io){io.out=S.user=='ogrenci'?'ogrenci sudo\n':S.user+'\n'},who(a,io){io.out='ogrenci  pts/0  '+tarih(Date.now())+' (192.168.1.33)\n'},
+ sudo(a,io){if(!a.length)throw E('usage: sudo komut');if(a[0]=='-i'||a[0]=='su'){S.user='root';if(a[0]=='-i')S.cwd='/root';return}const u=S.user;S.user='root';try{return call(a,io)}finally{S.user=u}},
+ su(a){if(S.user=='root'&&a.at(-1)&&a.at(-1)!='-'){if(!kullanici(a.at(-1)))throw E(`su: user ${a.at(-1)} does not exist`);S.user=a.at(-1);return}throw E("su: Authentication failure (labda root parolası yok; 'sudo' kullan)")},
+ exit(a,io){if(S.user!='ogrenci'){S.user='ogrenci';S.cwd=HOME}else io.out='Bu labda oturum hep açık kalır.\n'},
+ adduser(a,io){return C.useradd(['-m',...a],io,1)},
+ useradd(a,io,uzun){const{f,r}=opt(a,io,'useradd','m','s');const c=uzun?'adduser':'useradd';if(S.user!='root')throw E(uzun?'adduser: Only root may add a user or group to the system.':'useradd: Permission denied.\nuseradd: cannot lock /etc/passwd; try again later.');if(!r[0])throw E(c+': kullanıcı adı gerekli');if(!/^[a-z_][a-z0-9_-]*$/.test(r[0]))throw E(`${c}: invalid user name '${r[0]}'`);if(kullanici(r[0]))throw E(`${c}: user '${r[0]}' already exists`);const id=1000+(S.fs.c.etc.c.passwd.x.match(/:1\d\d\d:1/g)||[]).length;S.fs.c.etc.c.passwd.x+=`${r[0]}:x:${id}:${id}::/home/${r[0]}:/bin/bash\n`;if(f.m)S.fs.c.home.c[r[0]]={...Dz({},0o750,r[0]),d:Date.now()};if(uzun)io.out=`Adding user \`${r[0]}' ...\nCreating home directory \`/home/${r[0]}' ...\n(Gerçek sistemde burada yeni kullanıcının parolası da sorulur.)\n`},
+ userdel(a,io){const{f,r}=opt(a,io,'userdel','r');if(S.user!='root')throw E('userdel: Permission denied.');if(!kullanici(r[0]||''))throw E(`userdel: user '${r[0]||''}' does not exist`);if(r[0]=='root'||r[0]=='ogrenci')throw E(`userdel: user ${r[0]} is currently used by process 1200`);const p=S.fs.c.etc.c.passwd;p.x=lines(p.x).filter(l=>!l.startsWith(r[0]+':')).join('\n')+'\n';if(f.r)delete S.fs.c.home.c[r[0]]},
+ ps(a,io){const o=a.join('');if(/a|e/.test(o)){io.out='USER         PID %CPU %MEM COMMAND\n'+[...S.procs,{pid:3001,u:S.user,cpu:0,mem:.1,cmd:'ps '+a.join(' ')}].map(p=>`${p.u.padEnd(8)} ${String(p.pid).padStart(7)} ${p.cpu.toFixed(1).padStart(4)} ${p.mem.toFixed(1).padStart(4)} ${p.cmd}\n`).join('')}else io.out='    PID TTY          TIME CMD\n   1200 pts/0    00:00:00 bash\n   3001 pts/0    00:00:00 ps\n'},
+ top(a,io){const L=[...S.procs].sort((x,y)=>y.cpu-x.cpu);C.uptime([],io);io.out='top -'+io.out+`Tasks: ${L.length} total\n\n    PID USER      %CPU %MEM COMMAND\n`+L.map(p=>`${String(p.pid).padStart(7)} ${p.u.padEnd(8)} ${p.cpu.toFixed(1).padStart(5)} ${p.mem.toFixed(1).padStart(4)} ${p.cmd}\n`).join('')+'(Gerçek top sürekli yenilenir; q ile çıkılır.)\n'},
+ kill(a,io){let s=15;if(a[0]=='-l'){io.out=' 1) SIGHUP   2) SIGINT   9) SIGKILL  15) SIGTERM\n';return}if(a[0]=='-s'){a.shift();a[0]='-'+a[0]}if(/^-/.test(a[0]||'')){const k=a.shift().slice(1).replace(/^SIG/,'');s={KILL:9,TERM:15,INT:2,HUP:1}[k]||+k;if(![1,2,9,15].includes(s))throw E(`kill: ${k}: invalid signal specification`)}if(!a.length)throw E('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid');for(const x of a){const p=S.procs.find(p=>p.pid==x);if(!p){io.err+=`bash: kill: (${x}) - No such process\n`;continue}if(S.user!='root'&&p.u!=S.user){io.err+=`bash: kill: (${x}) - Operation not permitted\n`;continue}vur(p,s)}},
+ pkill(a,io){let s=15;if(/^-9$|KILL/.test(a[0])){s=9;a.shift()}if(!a[0])throw E('pkill: no matching criteria specified');const L=S.procs.filter(p=>p.cmd.includes(a[0])&&(S.user=='root'||p.u==S.user)&&p.pid!=1200);L.forEach(p=>vur(p,s));return L.length?0:1},
+ pgrep(a,io){io.out=S.procs.filter(p=>p.cmd.includes(a.at(-1)||'\0')).map(p=>p.pid+'\n').join('');return io.out?0:1},
+ sleep(a,io){if(!a[0]||isNaN(parseFloat(a[0])))throw E('sleep: missing operand');if(io.bg){const pid=2600+S.procs.length;S.procs.push({pid,u:S.user,cpu:0,mem:.1,cmd:'sleep '+a[0]});io.out=`[1] ${pid}\n`}},
+ jobs(a,io){io.out=S.procs.filter(p=>/^sleep/.test(p.cmd)).map((p,i)=>`[${i+1}]  Running    ${p.cmd} &\n`).join('')},
+ df(a,io){io.out=a.join('').includes('h')?'Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   27G   11G  72% /\ntmpfs           2.0G  1.2M  2.0G   1% /run\n':'Filesystem     1K-blocks     Used Available Use% Mounted on\n/dev/sda1       41943040 28311552  11534336  72% /\ntmpfs            2097152     1229   2095923   1% /run\n'},
+ du(a,io){const{f,r}=opt(a,io,'du','sha');if(!r.length)r.push('.');const tot=n=>Math.ceil(size(n)/4096)*4+(n.t=='d'?Object.values(n.c).reduce((s,k)=>s+tot(k),0):0),go=(p,n,top)=>{if(n.t=='d'&&!f.s)kids(n).forEach(k=>go(join(p,k),n.c[k]));if(top||!f.s&&(f.a||n.t=='d'))io.out+=(f.h?hum(tot(n)*1024):tot(n))+'\t'+p+'\n'};for(const p of r)try{go(p,look(p),1)}catch(e){io.err+=`du: cannot access '${p}': ${e.message}\n`}},
+ free(a,io){io.out=a.join('').includes('h')?'               total        used        free      shared  buff/cache   available\nMem:           3.8Gi       1.4Gi       1.1Gi        12Mi       1.3Gi       2.2Gi\nSwap:          2.0Gi          0B       2.0Gi\n':'               total        used        free      shared  buff/cache   available\nMem:         4005888     1468006     1153433       12288     1384449     2306867\nSwap:        2097152           0     2097152\n'},
+ ip(a,io){if(/^r/.test(a[0]||''))io.out='default via 192.168.1.1 dev eth0\n192.168.1.0/24 dev eth0 src 192.168.1.50\n';else if(/^a/.test(a[0]||''))io.out='1: lo: <LOOPBACK,UP> mtu 65536 state UNKNOWN\n    link/loopback 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500 state UP\n    link/ether 08:00:27:1a:2b:3c\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global eth0\n';else throw E('Usage: ip a  (adresler)  |  ip r  (yönlendirme)')},
+ ping(a,io){const{f,r}=opt(a,io,'ping','','c');const h=r[0];if(!h)throw E('ping: usage error: Destination address required');const ip=/^(\d{1,3}\.){3}\d{1,3}$/.test(h)?h:h=='localhost'?'127.0.0.1':/^[\w-]+(\.[\w-]+)+$/.test(h)?'93.184.215.14':null;if(!ip)throw E(`ping: ${h}: Name or service not known`);const n=Math.min(+f.c||4,10);io.out=`PING ${h} (${ip}) 56(84) bytes of data.\n`;for(let i=1;i<=n;i++)io.out+=`64 bytes from ${ip}: icmp_seq=${i} ttl=57 time=${(11+i*7%5+.4).toFixed(1)} ms\n`;if(!f.c)io.out+="^C  (Gerçek ping durmaz; lab 4 pakette Ctrl+C'ye bastı.)\n";io.out+=`\n--- ${h} ping statistics ---\n${n} packets transmitted, ${n} received, 0% packet loss\n`},
+ ss(a,io){io.out='State    Local Address:Port   Process\nLISTEN   0.0.0.0:22           sshd\n'},
+ apt(a,io){const k=a.shift(),r=a.filter(x=>x[0]!='-');if(!k)throw E('kullanım: apt update | install | remove | search | list');if(k=='list'){io.out='Listing...\n'+Object.keys(S.pk).map(x=>x+'/lab [installed]\n').join('');return}if(k=='search'){io.out=Object.entries(PAKET).filter(([n,d])=>(n+d).includes(r[0]||'')).map(([n,d])=>`${n}/lab - ${d}\n`).join('');return}
+  if(!['update','upgrade','install','remove','purge'].includes(k))throw E('E: Invalid operation '+k);if(S.user!='root')throw E('E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock, are you root?');
+  if(k=='update'){S.upd=true;io.out='Hit:1 http://paket.lab stable InRelease\nReading package lists... Done\nAll packages are up to date.\n';return}if(k=='upgrade'){io.out='Reading package lists... Done\n0 upgraded, 0 newly installed, 0 to remove.\n';return}
+  if(!r.length)throw E(`apt ${k}: paket adı gerekli`);for(const p of r){if(k=='install'){if(!S.upd||!Object.hasOwn(PAKET,p)){io.err+=`E: Unable to locate package ${p}\n`;continue}if(S.pk[p]){io.out+=`${p} is already the newest version.\n`;continue}S.pk[p]=1;io.out+=`Reading package lists... Done\nThe following NEW packages will be installed:\n  ${p}\nUnpacking ${p} ...\nSetting up ${p} ...\n`}else if(S.pk[p]){delete S.pk[p];io.out+=`The following packages will be REMOVED:\n  ${p}\nRemoving ${p} ...\n`}else io.out+=`Package '${p}' is not installed, so not removed\n`}},
+ tar(a,io){let o=(a.shift()||'').replace(/^-/,'');let ff,to='.';const r=[];const fs=o.includes('f');if(fs)ff=a.shift();while(a.length){const x=a.shift();if(x=='-C')to=a.shift();else if(x=='-f')ff=a.shift();else if(/^-[a-z]+$/.test(x)){o+=x.slice(1);if(x.includes('f'))ff=a.shift()}else r.push(x)}if(!/[cxt]/.test(o))throw E("tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options");if(!ff)throw E('tar: arşiv dosyasının adı gerekli (-f arsiv.tar.gz)');
+  const wl=(n,p,cb)=>{cb(p+(n.t=='d'?'/':''),n);if(n.t=='d')kids(n).forEach(k=>wl(n.c[k],join(p,k),cb))};
+  if(o.includes('c')){if(!r.length)throw E('tar: Cowardly refusing to create an empty archive');const arc={};let s=0;for(const p of r){let n;try{n=look(p)}catch(e){io.err+=`tar: ${p}: Cannot stat: ${e.message}\n`;continue}const q=p.replace(/\/$/,'').replace(/^\//,'');arc[q]=structuredClone(n);wl(n,q,(x,m)=>{s+=m.t=='f'?size(m):0;if(o.includes('v'))io.out+=x+'\n'})}writeF(ff,'(sıkıştırılmış ikili veri)');const n=look(ff);n.arc=arc;n.sz=Math.round(o.includes('z')?s*.35+180:s+10240);return}
+  let n;try{n=look(ff);if(!can(n,4))throw E(DENY)}catch(e){throw E(`tar: ${ff}: Cannot open: ${e.message}`)}if(!n.arc)throw E('tar: This does not look like a tar archive');for(const q in n.arc){if(o.includes('t')||o.includes('v'))wl(n.arc[q],q,x=>io.out+=x+'\n');if(o.includes('x')){if(at(to)?.t!='d')throw E(`tar: ${to}: Cannot open: ${NOENT}`);const ps=q.split('/');if(ps.length>1)C.mkdir(['-p',join(to,ps.slice(0,-1).join('/'))],io);put(join(to,q),clone(n.arc[q]))}}},
+ nano(a,io){const p=a.at(-1);if(!p){throw E('nano: lab terminalinde dosya adı ver, ör. nano not.txt')}const n=at(p);if(n?.t=='d')throw E(`nano: "${p}" is a directory`);if(n&&!can(n,4))throw E(`nano: Error reading ${p}: ${DENY}`);S.ui={nano:abs(p),ad:p,x:n?n.x:'',u:S.user}},
+ history(a,io){io.out=S.hist.map((h,i)=>String(i+1).padStart(5)+'  '+h+'\n').join('')},
+ export(a){for(const x of a){const k=x.indexOf('=');if(k>0)S.env[x.slice(0,k)]=x.slice(k+1)}},env(a,io){io.out=Object.entries(S.env).map(([k,v])=>k+'='+v+'\n').join('')},printenv(a,io){a[0]?io.out=S.env[a[0]]!=null?S.env[a[0]]+'\n':'':C.env(a,io)},unset(a){a.forEach(k=>delete S.env[k])},
+ which(a,io){for(const x of a)if(varMi(x))io.out+='/usr/bin/'+x+'\n';return io.out?0:1},
+ basename(a,io){need('basename',a);io.out=base(a[0])+'\n'},dirname(a,io){need('dirname',a);io.out=(a[0].includes('/')?a[0].replace(/\/[^/]*$/,'')||'/':'.')+'\n'},
+ seq(a,io){const[x,y]=a.length>1?[+a[0],+a[1]]:[1,+a[0]];if(isNaN(x)||isNaN(y))throw E('seq: missing operand');for(let i=x;i<=y&&i<x+1000;i++)io.out+=i+'\n'},
+ true(){return 0},false(){return 1},':'(){return 0},
+ bash(a,io){if(!a[0]){io.out='Zaten bash içindesin.\n';return}if(a[0]=='-c')return betik(a[1]||'',['bash',...a.slice(2)],io);let x;try{x=readF(a[0])}catch(e){throw E(`${a[0]}: ${e.message}`)}return betik(x,a,io)},
+ man(a,io){if(!a[0])throw E('What manual page do you want?\nÖrnek: man ls');const k=YARDIM(a[0]);if(!k.length){if(varMi(a[0])){io.out=`${a[0]}: bu komut labda çalışır ama kısa kılavuzu yok.\n`;return}throw E('No manual entry for '+a[0])}const w=Math.max(...k.map(x=>x[0].length))+3;io.out=`${a[0].toUpperCase()}(1)          Kısa Türkçe kılavuz\n\n`+k.map(x=>'  '+x[0].padEnd(w)+x[1].replace(/<[^>]+>/g,'')+'\n').join('')+"\n(Gerçek man sayfası İngilizce ve daha uzundur; q ile çıkılır.)\n"},
+ help(a,io){io.out='Bu labda çalışan komutlar:\n'+Object.keys(C).filter(k=>/^[a-z]/.test(k)&&varMi(k)).sort().join('  ')+"\n\nBir komutun kısa kılavuzu için: man komut\n"},
+ tree(a,io){const{r}=opt(a,io,'tree','aL');const p=r[0]||'.',n=look(p);let d=0,f=0;io.out=(io.tty?renk(n,p):p)+'\n';(function go(n,pre){const K=kids(n).filter(k=>k[0]!='.');K.forEach((k,i)=>{const l=i==K.length-1,c=n.c[k];io.out+=pre+(l?'└── ':'├── ')+(io.tty?renk(c,k):k)+'\n';c.t=='d'?(d++,go(c,pre+(l?'    ':'│   '))):f++})})(n,'');io.out+=`\n${d} directories, ${f} files\n`},
+ htop(a,io){C.top(a,io)},
+};
+{const cd=C.cd;C.cd=(a,io)=>{const g=a[0]=='-';cd(a);if(g)io.out=S.cwd+'\n'}}
+C.more=C.less;C['apt-get']=C.apt;C.sh=C.bash;C.source=C['.']=C.bash;C.logout=C.exit;C.vi=C.vim=()=>{throw E('vim: labda düzenleyici olarak nano var. Gerçek vim\'den çıkış: Esc, sonra :q!')};
+const YOK={git:1,curl:1,nmap:1,wget:1,python3:1,ssh:1,docker:1,systemctl:1,passwd:1,read:1};
+const varMi=k=>Object.hasOwn(C,k)&&(!['tree','htop'].includes(k)||S.pk[k]);
+const kullanici=u=>{const l=lines(S.fs.c.etc.c.passwd.x).find(l=>l.startsWith(u+':'));return u&&l?l.split(':')[2]:null};
+function vur(p,s){if(p.inat&&s!=9)return;S.procs=S.procs.filter(q=>q!=p)}
+function bas(cmd,a,io){a=a.map(x=>/^-\d+$/.test(x)?'-n'+x.slice(1):x);const{f,r}=opt(a,io,cmd,'fq','n');const n=parseInt(f.n??10);if(isNaN(n))throw E(`${cmd}: invalid number of lines: '${f.n}'`);girdi(cmd,r,io,(x,p,i)=>{if(r.length>1)io.out+=(i?'\n':'')+`==> ${p} <==\n`;const L=lines(x);io.out+=(cmd=='head'?L.slice(0,n):/^\+/.test(f.n||'')?L.slice(n-1):n?L.slice(-n):[]).map(l=>l+'\n').join('')});if(f.f&&io.tty)io.out+='(Gerçek tail -f yeni satırları bekler; Ctrl+C ile çıkılır.)\n'}
+function betik(x,pos,io){const old=S.pos;S.pos=pos;try{for(const l of x.split('\n')){const t=l.trim();if(!t||t[0]=='#')continue;if(/^(if|then|else|fi|for|while|do|done|case|esac|read|function)\b/.test(t)){io.err+=`${pos[0]}: lab terminali betiklerde "${t.split(' ')[0]}" yapısını desteklemiyor\n`;return 2}if(/^exit\b/.test(t))return+t.split(' ')[1]||0;const r=run(l);for(const[k,v]of r.segs)k=='e'?io.err+=v:io.out+=v}}finally{S.pos=old}return S.code}
+function call(a,io){const k=a[0],r=a.slice(1);
+ if(k.includes('/')){let n;try{n=look(k);if(n.t=='d')throw E('Is a directory');if(!(n.m&0o111)||!can(n,1)&&S.user!='root')throw E(DENY)}catch(e){io.err+=`bash: ${k}: ${e.message}\n`;return 126}const c=k.split('/').at(-1);if(!n.x&&varMi(c))return C[c](r,io);return betik(n.x,a,io)}
+ if(!varMi(k)){io.err+=`${k}: command not found\n`;if(['tree','htop'].includes(k))io.err+=`Kurmak için: sudo apt install ${k}\n`;else if(YOK[k])io.err+='Bu komut gerçek Linux\'ta var, ama lab terminalinde yok.\n';return 127}
+ if(r[0]=='--help'&&k!='echo')return C.man([k],io);
+ try{return C[k](r,io)}catch(e){if(!e.sh)throw e;io.err+=(k=='cd'||k=='kill'||/^(bash|sh|source|\.)$/.test(k)?'bash: ':'')+e.message+'\n';return 1}}
+function komut(line){/*kullanıcının yazdığı satır*/
+ line=line.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/—/g,'--').trim();S.ui=null;
+ if(line.includes('!!')&&S.hist.length)line=line.replace(/!!/g,()=>S.hist.at(-1));
+ if(!line)return{line,segs:[],out:'',err:'',code:S.code};S.hist.push(line);S.depth=0;const r=run(line,true);
+ return{...r,out:r.out.replace(/\x1b\[\w\]/g,''),line:line.replace(/\s+/g,' ')}}
+function tamamla(s){const m=/(?:^|[\s|;&<>])([^\s|;&<>]*)$/.exec(s),w=m?m[1]:s,once=s.slice(0,s.length-w.length),ilk=/(^|[|;&]\s*|sudo\s+)$/.test(once);let L;
+ if(ilk&&!w.includes('/'))L=Object.keys(C).filter(k=>varMi(k)&&/^[a-z]/.test(k)&&k.startsWith(w)).sort().map(k=>[k,k+' ']);
+ else{const i=w.lastIndexOf('/')+1,d=w.slice(0,i),b=w.slice(i),n=at((d||'.').replace(/^~/,HOME));if(!n||n.t!='d'||!can(n,4))return{s,L:[]};L=kids(n).filter(k=>k.startsWith(b)&&(b[0]=='.'||k[0]!='.')&&(!/^\s*cd\s/.test(once)||n.c[k].t=='d')).map(k=>[k,d+k.replace(/ /g,'\\ ')+(n.c[k].t=='d'?'/':' ')])}
+ if(!L.length)return{s,L};if(L.length==1)return{s:once+L[0][1],L:[]};let p=L[0][1].replace(/[ /]$/,'');for(const[,x]of L)while(!x.startsWith(p))p=p.slice(0,-1);return{s:p.length>w.length?once+p:s,L:L.map(x=>x[0])}}
+/*İngilizce hataların Türkçesi*/
+const TR=[[/command not found/,'Komut bulunamadı. Yazımını kontrol et; Linux büyük/küçük harfe duyarlıdır.'],[/dangerous to operate/,'Kök dizini silmek tüm sistemi yok eder. Linux bile buna karşı çıkıyor!'],[/omitting directory/,'Klasör kopyalamak için -r seçeneği gerekir: cp -r klasor hedef'],[/cannot remove .*Is a directory/,'Bu bir klasör. Klasör silmek için rm -r kullanılır.'],[/Directory not empty/,'rmdir yalnızca boş klasörü siler. İçi doluysa rm -r gerekir.'],[/dpkg|Only root|useradd: Permission/,'Bu iş yönetici yetkisi ister. Komutun başına sudo ekle.'],[/Unable to locate package/,'Paket bulunamadı. Önce sudo apt update çalıştır ve adı kontrol et.'],[/^bash: (\S*\.sh|\.\/\S*): Permission denied/m,'Bu dosyanın çalıştırma izni yok. chmod +x ile izin verebilirsin.'],[/Permission denied|Operation not permitted/,'İznin yok. Dosya sana ait olmayabilir ya da yönetici yetkisi (sudo) gerekebilir.'],[/No such file or directory/,'Böyle bir dosya ya da klasör yok. Adı doğru mu, doğru dizinde misin? (pwd, ls)'],[/File exists/,'Bu adda bir dosya ya da klasör zaten var.'],[/Not a directory/,'Yolun bir parçası klasör değil, dosya.'],[/Is a directory/,'Bu bir klasör; komut dosya bekliyor.'],[/missing destination/,'Hedef eksik: kaynak ve hedef olmak üzere iki yol yazmalısın.'],[/missing (file )?operand/,'Eksik bilgi: komuttan sonra bir dosya ya da klasör adı yazmalısın.'],[/invalid option|unrecognized option/,'Bu komutun böyle bir seçeneği yok. man ile kılavuza bakabilirsin.'],[/unexpected EOF/,'Açtığın tırnağı ya da parantezi kapatmayı unuttun.'],[/syntax error/,'Komutun yazımı eksik ya da hatalı.'],[/too many arguments/,'Fazla parça yazdın. Adında boşluk varsa tırnak içine al.'],[/No such process/,'Bu PID ile çalışan süreç yok.'],[/same file/,'Kaynak ve hedef aynı dosya.'],[/invalid mode/,'İzin biçimi hatalı. Örnek: chmod 644 dosya ya da chmod +x dosya']];
+const cevir=e=>(TR.find(([r])=>r.test(e))||[])[1];
+
+/*DERSLER*/
+const H=p=>HOME+'/'+p, R=re=>c=>c.code===0&&re.test(c.line);
+const nd=p=>{const u=S.user;S.user='root';const n=at(H(p));S.user=u;return n};
+const DERS=[
+{id:'giris',b:'Temeller',t:'Terminalle tanışma',a:`<p>Linux bir işletim sistemidir. Sunucuların, bulut sistemlerinin ve Android telefonların temelinde Linux çekirdeği vardır. <b>Terminal</b>, bilgisayara fareyle tıklamak yerine yazıyla komut verdiğin penceredir. Yazdıklarını yorumlayan programa <b>kabuk</b> (shell) denir; en yaygını <code>bash</code>.</p><p>Terminalde seni bekleyen satıra <b>komut istemi</b> denir:</p><pre>ogrenci@linux-lab:~$
+kullanıcı@bilgisayar:konum$</pre><p><code>~</code> ev dizinindir. Sondaki <code>$</code> normal kullanıcı, <code>#</code> yönetici (root) demektir. Komutu yaz, Enter'a bas.</p>`,
+k:[['whoami','Hangi kullanıcı olduğunu yazar'],['date','Tarih ve saati gösterir'],['echo metin','Verilen metni ekrana yazar'],['clear','Ekranı temizler (kısayol: Ctrl+L)'],['man komut','Komutun kılavuzunu açar']],
+g:[['Hangi kullanıcı olarak oturum açtığını öğren.','Komutun adı İngilizce “who am I” sorusunun bitişik yazımı.','whoami',R(/^whoami$/)],['Sistemin tarih ve saatini göster.','İngilizce “tarih”.','date',R(/^date\b/)],['Ekrana <code>Merhaba Linux</code> yazdır.','<code>echo</code> komutundan sonra metni yaz.','echo "Merhaba Linux"',c=>c.code===0&&/^echo\b/.test(c.line)&&/merhaba linux/i.test(c.out)],['Ekranı temizle.','İngilizce “temizle”.','clear',R(/^clear$/)]],
+n:[['Linux ile Ubuntu aynı şey mi?','Linux çekirdektir. Ubuntu, Debian ve Fedora ise çekirdeğin üzerine araçlar eklenerek hazırlanan dağıtımlardır. Komutların çoğu hepsinde aynıdır.'],['Büyük harfle yazsam çalışır mı?','Hayır. Date ile date farklıdır; Linux büyük/küçük harfe duyarlıdır.']]},
+{id:'listele',b:'Temeller',t:'Neredeyim, burada ne var?',a:`<p>Terminalde her zaman bir klasörün (dizinin) içindesin. <code>pwd</code> nerede olduğunu, <code>ls</code> orada ne olduğunu gösterir.</p><p>Komutların davranışı <b>seçeneklerle</b> değişir. Seçenekler tire ile başlar ve birleştirilebilir: <code>ls -l -a</code> ile <code>ls -la</code> aynıdır.</p><p>Adı noktayla başlayan dosyalar gizlidir; normal <code>ls</code> onları göstermez.</p>`,
+k:[['pwd','Bulunduğun dizinin tam yolunu yazar'],['ls','Dosya ve klasörleri listeler'],['ls -l','Ayrıntılı liste: izin, sahip, boyut, tarih'],['ls -a','Gizli dosyaları da gösterir'],['ls -lh','Boyutları okunur birimle yazar (K, M, G)']],
+g:[['Bulunduğun dizinin tam yolunu yazdır.','“Print working directory” sözünün baş harfleri.','pwd',R(/^pwd$/)],['Bu dizindeki dosya ve klasörleri listele.','İki harflik bir komut: “list”.','ls',R(/^ls\b/)],['Aynı listeyi ayrıntılı biçimde göster.','“long” sözcüğünün ilk harfini seçenek olarak ekle.','ls -l',R(/^ls .*-\w*l/)],['Gizli dosyaları da göster.','“all” sözcüğünün ilk harfi.','ls -a',R(/^ls .*(-\w*a|--all)/)],['<code>indirilenler</code> klasörünü, içine girmeden, okunur boyutlarla ayrıntılı listele.','<code>ls -lh</code> komutunun sonuna klasör adını yaz.','ls -lh indirilenler',c=>c.code===0&&/^ls\b/.test(c.line)&&/2\.\dM.*kitap/.test(c.out)]],
+n:[['ls -l çıktısındaki sütunlar ne?','Sırasıyla izinler, bağ sayısı, sahip, grup, boyut (bayt), değişiklik tarihi ve ad.'],['Tek nokta ve çift nokta ne?','ls -a çıktısındaki . bulunduğun dizin, .. ise bir üst dizindir.']]},
+{id:'gezin',b:'Temeller',t:'Dizinler arasında gezinmek',a:`<p>Linux'ta tüm dosyalar tek bir ağaçta durur. Ağacın kökü <code>/</code> işaretidir. Windows'taki C: ve D: gibi sürücü harfleri yoktur.</p><pre>/
+├── etc     ayar dosyaları
+├── home    kullanıcıların ev dizinleri
+├── tmp     geçici dosyalar
+└── var     kayıtlar (log) ve değişen veriler</pre><p><b>Mutlak yol</b> kökten başlar: <code>/home/ogrenci/belgeler</code>. <b>Göreli yol</b> bulunduğun yerden başlar: <code>belgeler</code>.</p><p>Yazarken <b>Tab</b> tuşuna bas; kabuk adı senin yerine tamamlar.</p>`,
+k:[['cd klasor','O klasöre girer'],['cd ..','Bir üst dizine çıkar'],['cd','Ev dizinine döner (cd ~ ile aynı)'],['cd -','Bir önceki dizine döner'],['cd /etc','Mutlak yolla gider']],
+g:[['<code>belgeler</code> klasörüne gir.','“change directory”: <code>cd</code> ve klasör adı.','cd belgeler',()=>S.cwd==H('belgeler')],['Bir üst dizine çık.','İki nokta üst dizin demektir. <code>cd</code> ile arasında boşluk bırak.','cd ..',()=>S.cwd==HOME],['Mutlak yol kullanarak <code>/var/log</code> dizinine git.','Yolun başında <code>/</code> olmalı.','cd /var/log',()=>S.cwd=='/var/log'],['Tek komutla ev dizinine dön.','<code>cd</code> komutunu tek başına da kullanabilirsin.','cd',()=>S.cwd==HOME]],
+n:[['cd.. neden çalışmıyor?','Komut ile argüman arasında boşluk gerekir: cd ..'],['Klasör adında boşluk varsa?','Tırnak içine alınır: cd "Ders Notları". Bu yüzden Linux\'ta adlarda genellikle _ veya - kullanılır.']]},
+{id:'olustur',b:'Dosyalar',t:'Dosya ve klasör oluşturmak',a:`<p><code>mkdir</code> klasör, <code>touch</code> boş dosya oluşturur. İkisine de birden fazla ad verebilirsin.</p><p>İç içe klasörleri tek seferde açmak için <code>-p</code> (parents) gerekir. Bu seçenek olmazsa, üst klasör yoksa komut hata verir.</p><p>Komut başarılıysa Linux genellikle <b>hiçbir şey yazmaz</b>. Sonucu <code>ls</code> ile kontrol et.</p>`,
+k:[['mkdir klasor','Klasör oluşturur'],['mkdir -p a/b/c','İç içe klasörleri birlikte oluşturur'],['touch dosya','Boş dosya oluşturur; varsa tarihini günceller'],['ls -R','Alt klasörlerle birlikte listeler']],
+g:[['<code>proje</code> adında bir klasör oluştur.','“make directory” sözünün kısaltması.','mkdir proje',()=>nd('proje')?.t=='d'],['<code>proje</code> klasörüne gir ve içinde <code>oku.txt</code> adlı boş bir dosya oluştur.','Önce <code>cd</code>, sonra <code>touch</code>.','cd proje && touch oku.txt',()=>nd('proje/oku.txt')?.t=='f'],['Tek komutla <code>kaynak/resimler</code> klasörlerini iç içe oluştur (hâlâ <code>proje</code> içindesin).','<code>mkdir</code> komutuna <code>-p</code> ekle.','mkdir -p kaynak/resimler',()=>nd('proje/kaynak/resimler')?.t=='d'],['<code>proje</code> içindekileri alt klasörleriyle birlikte listele.','<code>ls</code> için büyük <code>R</code> seçeneği.','ls -R',c=>c.code===0&&/^ls .*-\w*R/.test(c.line)&&/resimler/.test(c.out)]],
+n:[['Dosya uzantısı zorunlu mu?','Hayır. Linux dosyanın türünü içeriğinden anlar; uzantı insanlar için kolaylıktır. file komutu türü gösterir.']]},
+{id:'tasi',b:'Dosyalar',t:'Kopyalamak, taşımak, silmek',a:`<p>Üç komutun da mantığı aynıdır: önce <b>kaynak</b>, sonra <b>hedef</b>.</p><pre>cp kaynak hedef
+mv kaynak hedef</pre><p>Yeniden adlandırmak için ayrı bir komut yoktur; <code>mv eski yeni</code> yeterlidir.</p><p><b>Dikkat:</b> <code>rm</code> geri dönüşüm kutusu kullanmaz, silinen dosya geri gelmez. Yıldız işareti (<code>*</code>) “hepsi” demektir; <code>rm *</code> yazmadan önce iki kez düşün.</p>`,
+k:[['cp a b','a dosyasını b adıyla kopyalar'],['cp -r a b','Klasörü içindekilerle kopyalar'],['mv a b','Taşır ya da yeniden adlandırır'],['rm dosya','Dosyayı kalıcı olarak siler'],['rm -r klasor','Klasörü içindekilerle siler'],['rmdir klasor','Yalnızca boş klasörü siler']],
+g:[['<code>merhaba.txt</code> dosyasını <code>yedek.txt</code> adıyla kopyala.','<code>cp kaynak hedef</code>','cp merhaba.txt yedek.txt',()=>nd('yedek.txt')&&nd('merhaba.txt')],['<code>yedek.txt</code> dosyasını <code>belgeler</code> klasörüne taşı.','<code>mv</code> komutunda hedef olarak klasör adını yaz.','mv yedek.txt belgeler/',()=>nd('belgeler/yedek.txt')&&!nd('yedek.txt')],['<code>belgeler</code> klasörünü <code>belgeler_yedek</code> adıyla, içindekilerle birlikte kopyala.','Klasör kopyalamak için <code>-r</code> gerekir.','cp -r belgeler belgeler_yedek',()=>nd('belgeler_yedek/yedek.txt')],['<code>merhaba.txt</code> dosyasının adını <code>selam.txt</code> yap.','Yeniden adlandırmak da <code>mv</code> ile yapılır.','mv merhaba.txt selam.txt',()=>nd('selam.txt')&&!nd('merhaba.txt')],['<code>belgeler_yedek</code> klasörünü içindekilerle birlikte sil.','<code>rm</code> komutuna <code>-r</code> ekle.','rm -r belgeler_yedek',()=>!nd('belgeler_yedek')&&nd('belgeler')]],
+n:[['rm -rf / gerçekten tehlikeli mi?','Evet, sistemi silmeye çalışır. Güncel sürümler bunu reddeder ama benzer hatalar (ör. rm -rf ~/ *) hâlâ yıkıcıdır.'],['Silmeden önce sorsun istersem?','rm -i her dosya için onay ister. (Labda onay sorulmaz.)']]},
+{id:'oku',b:'Dosyalar',t:'Dosya içeriğini okumak',a:`<p>Kısa dosyaları <code>cat</code> ile okursun. Uzun dosyalarda, özellikle log kayıtlarında, yalnızca başına ya da sonuna bakmak daha pratiktir.</p><p>En yeni kayıtlar dosyanın <b>sonunda</b> olduğu için sistem yöneticileri <code>tail</code> komutunu çok kullanır.</p>`,
+k:[['cat dosya','Dosyanın tamamını yazar'],['head -n 5 dosya','İlk 5 satırı gösterir (varsayılan 10)'],['tail -n 5 dosya','Son 5 satırı gösterir (varsayılan 10)'],['tail -f dosya','Yeni eklenen satırları canlı izler'],['less dosya','Sayfa sayfa okur; q ile çıkılır'],['wc -l dosya','Satır sayısını verir']],
+g:[['<code>merhaba.txt</code> dosyasını oku.','Üç harfli komut; İngilizce “kedi” ile aynı yazılır.','cat merhaba.txt',c=>c.code===0&&/hoş geldin/.test(c.out)],['<code>kayitlar/sunucu.log</code> dosyasının <b>ilk 5</b> satırını göster.','<code>head</code> ve <code>-n 5</code>.','head -n 5 kayitlar/sunucu.log',c=>c.code===0&&/^\[01\]/.test(c.out)&&/\[05\]/.test(c.out)&&!/\[06\]/.test(c.out)],['Aynı dosyanın <b>son 3</b> satırını göster.','<code>head</code> yerine <code>tail</code>.','tail -n 3 kayitlar/sunucu.log',c=>c.code===0&&/^\[28\]/.test(c.out)&&/\[30\]/.test(c.out)],['Bu log dosyasında kaç satır olduğunu bul.','“word count” komutuna satır (<code>l</code>ine) seçeneği ekle.','wc -l kayitlar/sunucu.log',c=>c.code===0&&/^wc\b/.test(c.line)&&/\b30\b/.test(c.out)]],
+n:[['Ekranda takılı kaldım, ne yapmalıyım?','less ve man içindeysen q, çalışan bir komutu durdurmak için Ctrl+C. Öğrencilerin en sık takıldığı yer burasıdır.']]},
+{id:'yonlendir',b:'Metinle çalışmak',t:'Çıktıyı dosyaya yönlendirmek',a:`<p>Komutlar sonucu ekrana yazar. <code>&gt;</code> işareti bu çıktıyı bir dosyaya gönderir.</p><p>Aradaki farka dikkat et: <code>&gt;</code> dosyayı <b>sıfırdan yazar</b>, eski içerik silinir. <code>&gt;&gt;</code> ise <b>sonuna ekler</b>.</p><pre>echo "ilk" &gt; not.txt      not.txt: ilk
+echo "ikinci" &gt;&gt; not.txt  not.txt: ilk, ikinci
+echo "son" &gt; not.txt      not.txt: son</pre>`,
+k:[['komut > dosya','Çıktıyı dosyaya yazar, eskisini siler'],['komut >> dosya','Çıktıyı dosyanın sonuna ekler'],['komut 2> dosya','Yalnızca hata mesajlarını yazar'],['nano dosya','Terminalde metin düzenleyici açar']],
+g:[['<code>gunluk.txt</code> dosyasına <code>Bugün Linux öğreniyorum</code> yaz.','<code>echo "metin" &gt; dosya</code>','echo "Bugün Linux öğreniyorum" > gunluk.txt',()=>/linux/i.test(nd('gunluk.txt')?.x||'')],['Aynı dosyanın sonuna, eskisini silmeden, <code>Çok eğlenceli</code> satırını ekle.','Tek <code>&gt;</code> yerine iki tane kullan.','echo "Çok eğlenceli" >> gunluk.txt',()=>/linux[^\n]*\n+.*eğlenceli/i.test(nd('gunluk.txt')?.x||'')],['<code>ls -l</code> çıktısını <code>liste.txt</code> dosyasına kaydet.','Yönlendirme her komutla çalışır.','ls -l > liste.txt',()=>/rw/.test(nd('liste.txt')?.x||'')],['<code>liste.txt</code> dosyasını oku ve sonucu kontrol et.','<code>cat</code>','cat liste.txt',c=>c.code===0&&/liste\.txt/.test(c.line)&&/rw/.test(c.out)]],
+n:[['Yanlışlıkla > kullanırsam?','Eski içerik gider ve geri gelmez. Önemli dosyayı önce cp ile yedekle.'],['2> ne işe yarar?','Normal çıktı ile hata mesajları ayrı kanallardır. 2> yalnızca hataları yönlendirir; 2>/dev/null ise onları gizler.']]},
+{id:'ara',b:'Metinle çalışmak',t:'Aramak: grep ve find',a:`<p>İki arama komutunu karıştırma: <code>grep</code> dosyaların <b>içindeki metni</b>, <code>find</code> ise <b>dosyaların kendisini</b> arar.</p><pre>grep "aranan" dosya
+find nerede -name "ad"</pre><p>Adın bir kısmını biliyorsan <code>*</code> kullan ve deseni tırnak içine al: <code>"*.txt"</code> sonu .txt olan her şey demektir.</p>`,
+k:[['grep metin dosya','Metnin geçtiği satırları yazar'],['grep -i','Büyük/küçük harf ayırmaz'],['grep -n','Satır numarası ekler'],['grep -r metin .','Alt klasörlerdeki tüm dosyalarda arar'],['grep -v metin','Metnin geçmediği satırları yazar'],['grep -c','Eşleşen satır sayısını verir'],['find . -name "*.txt"','Ada göre dosya bulur'],['find . -type d','Yalnızca klasörleri bulur'],['find . -size +1M','1 MB\'tan büyükleri bulur']],
+g:[['<code>kayitlar/sunucu.log</code> içinde <code>ERROR</code> geçen satırları bul.','<code>grep ERROR</code> ve dosyanın yolu.','grep ERROR kayitlar/sunucu.log',c=>c.code===0&&/^grep\b/.test(c.line)&&(c.out.match(/veritabanı/g)||[]).length==3],['Aramayı büyük/küçük harf ayırmadan yap. Bu kez 4 satır çıkmalı.','“ignore case”: <code>-i</code>','grep -i error kayitlar/sunucu.log',c=>c.code===0&&/zaman aşımı/.test(c.out)&&/veritabanı/.test(c.out)&&!/INFO/.test(c.out)],['Bulunduğun dizinde ve altında, adı <code>.log</code> ile biten dosyaları bul.','<code>find . -name "*.log"</code>','find . -name "*.log"',c=>c.code===0&&/^find\b/.test(c.line)&&/giris\.log/.test(c.out)&&/sunucu\.log/.test(c.out)&&!/\.txt/.test(c.out)],['1 MB\'tan büyük dosyaları bul.','<code>-size +1M</code>','find . -size +1M',c=>c.code===0&&/^find\b/.test(c.line)&&/kitap\.pdf/.test(c.out)&&!/resim/.test(c.out)]],
+n:[['Deseni neden tırnağa alıyoruz?','Tırnak olmazsa yıldızı find değil kabuk yorumlar ve bulunduğun dizindeki adlarla değiştirir; sonuç eksik ya da hatalı olur.']]},
+{id:'boru',b:'Metinle çalışmak',t:'Komutları borularla bağlamak',a:`<p>Dikey çizgi <code>|</code> (boru, pipe) bir komutun çıktısını sonraki komuta girdi yapar. Linux'un gücü küçük araçları böyle birleştirmesinden gelir.</p><pre>sort sehirler.txt | uniq -c | sort -rn</pre><p>Soldan sağa oku: şehirleri sırala, tekrarları say, sayıya göre büyükten küçüğe diz.</p><p><code>uniq</code> yalnızca <b>art arda</b> gelen tekrarları görür. Bu yüzden önce <code>sort</code> gerekir.</p>`,
+k:[['a | b','a komutunun çıktısını b komutuna verir'],['sort','Satırları sıralar (-n sayısal, -r tersten)'],['uniq -c','Art arda tekrarları birleştirir ve sayar'],['cut -d" " -f3','Boşlukla ayrılmış 3. sütunu alır'],['wc -l','Gelen satırları sayar']],
+g:[['<code>sehirler.txt</code> dosyasını alfabetik sırala.','<code>sort</code> ve dosya adı.','sort sehirler.txt',c=>c.code===0&&/^Ankara\nAnkara\n/.test(c.out)&&/\bsort\b/.test(c.line)],['Sıralanmış listede her şehrin kaç kez geçtiğini say.','Çıktıyı <code>uniq -c</code> komutuna bağla.','sort sehirler.txt | uniq -c',c=>c.code===0&&/\buniq\b/.test(c.line)&&/3 Konya/.test(c.out)&&/2 Ankara/.test(c.out)],['Sonucu en çok geçen şehir en üstte olacak şekilde sırala.','Sona bir boru daha ekle: <code>sort -rn</code>','sort sehirler.txt | uniq -c | sort -rn',c=>c.code===0&&/^\s*3 Konya/.test(c.out)&&/Ankara/.test(c.out)],['<code>kayitlar/giris.log</code> içinde kaç <code>BASARISIZ</code> satırı olduğunu tek komut satırıyla bul.','<code>grep</code> çıktısını <code>wc -l</code> komutuna bağla.','grep BASARISIZ kayitlar/giris.log | wc -l',c=>c.code===0&&/BASARISIZ/.test(c.line)&&c.out.trim()==String(lines(LOG).filter(l=>l.includes('BASARISIZ')).length)]],
+n:[['| ile > arasındaki fark ne?','| çıktıyı başka bir komuta, > ise bir dosyaya gönderir.'],['Klavyede | nerede?','Türkçe Q klavyede AltGr ve - (ya da <) tuşu; Mac\'te klavyeye göre değişir. Telefonda terminalin altındaki tuş sırasını kullan.']]},
+{id:'izin',b:'Sistem',t:'Dosya izinleri',a:`<p><code>ls -l</code> satırının başındaki harfler izinlerdir:</p><pre>-  rwx  r-x  r--
+   │    │    └ diğer herkes
+   │    └ grup
+   └ sahip</pre><p><code>r</code> okuma (4), <code>w</code> yazma (2), <code>x</code> çalıştırma (1). Sayıları toplayarak kısa yazarız: <code>rwx</code> 7, <code>r-x</code> 5, <code>rw-</code> 6, <code>r--</code> 4. Yani <code>chmod 754</code> yukarıdaki satırın karşılığıdır.</p><p>Klasörde <code>x</code>, içine girebilme iznidir.</p>`,
+k:[['chmod +x dosya','Çalıştırma izni ekler'],['chmod 600 dosya','Yalnızca sahibi okur ve yazar'],['chmod 644 dosya','Sahibi yazar, herkes okur'],['chmod go-r dosya','Grup ve diğerlerinden okumayı kaldırır'],['chown ali dosya','Dosyanın sahibini değiştirir (sudo ister)'],['./betik.sh','Bulunduğun dizindeki programı çalıştırır']],
+s(){nd('.').c['selam.sh']=Ds('#!/bin/bash\necho "Betik çalıştı, tebrikler!"\n');nd('.').c['sifreler.txt']=Ds('e-posta: (gizli)\n')},
+g:[['<code>selam.sh</code> betiğini çalıştırmayı dene. Hata alman bekleniyor.','<code>./</code> ile başla: “bu dizindeki” demek.','./selam.sh',c=>/^\.\/selam\.sh$/.test(c.line)],['Dosyaya çalıştırma izni ver.','<code>chmod +x</code>','chmod +x selam.sh',()=>nd('selam.sh')?.m&0o100],['Betiği tekrar çalıştır.','İlk görevdeki komutun aynısı. Yukarı ok tuşu eski komutları getirir.','./selam.sh',c=>c.code===0&&/tebrikler/.test(c.out)&&/selam\.sh/.test(c.line)],['<code>sifreler.txt</code> dosyasını yalnızca sahibi okuyup yazabilsin.','Sahip: okuma 4 + yazma 2. Diğerleri: 0.','chmod 600 sifreler.txt',()=>nd('sifreler.txt')?.m===0o600],['İzinleri <code>ls -l</code> ile kontrol et.','Satır <code>-rw-------</code> ile başlamalı.','ls -l',c=>c.code===0&&/-rw------- .*sifreler/.test(c.out)]],
+n:[['chmod 777 neden kötü?','Herkese her izni verir; başka bir kullanıcı ya da ele geçirilmiş bir servis dosyayı değiştirebilir. “Çalışmıyor, 777 yapayım” yaygın bir güvenlik hatasıdır.'],['Neden ./ yazıyoruz?','Kabuk komutları yalnızca PATH içindeki dizinlerde arar; güvenlik için bulunduğun dizine bakmaz.']]},
+{id:'kullanici',b:'Sistem',t:'Kullanıcılar ve sudo',a:`<p>Linux'ta her şeyi yapabilen tek kullanıcı <b>root</b>'tur. Günlük işler normal kullanıcıyla yapılır, yönetici işi gerektiğinde komutun başına <code>sudo</code> eklenir.</p><p>Kullanıcı listesi <code>/etc/passwd</code> dosyasındadır ve herkes okuyabilir. Parola özetleri ise yalnızca root'un okuyabildiği <code>/etc/shadow</code> dosyasındadır.</p><p>Gerçek sistemde <code>sudo</code> parolanı sorar. Yazarken ekranda hiçbir şey görünmez; bu normaldir. Bu lab parola sormaz.</p>`,
+k:[['id','Kullanıcı numaranı ve gruplarını gösterir'],['sudo komut','Komutu yönetici yetkisiyle çalıştırır'],['sudo !!','Son komutu sudo ile tekrarlar'],['sudo adduser ayse','Yeni kullanıcı oluşturur'],['passwd','Parola değiştirir (labda yok)']],
+g:[['Kullanıcı numaranı ve gruplarını göster.','İki harfli bir komut.','id',R(/^id\b/)],['<code>/etc/shadow</code> dosyasını okumayı dene. Reddedilmen bekleniyor.','<code>cat</code> ile, sudo kullanmadan.','cat /etc/shadow',c=>/\/etc\/shadow/.test(c.line)&&/Permission denied/.test(c.err)],['Aynı dosyayı yönetici yetkisiyle oku.','Komutun başına <code>sudo</code> ekle ya da <code>sudo !!</code> yaz.','sudo cat /etc/shadow',c=>c.code===0&&/ogrenci:\(parola/.test(c.out)],['<code>ayse</code> adında yeni bir kullanıcı oluştur.','<code>adduser</code> yönetici yetkisi ister.','sudo adduser ayse',()=>!!kullanici('ayse')],['Yeni kullanıcının <code>/etc/passwd</code> içindeki satırını bul.','<code>grep ayse</code> ve dosya yolu.','grep ayse /etc/passwd',c=>c.code===0&&/^ayse:x:/.test(c.out)]],
+n:[['Neden hep root çalışmıyoruz?','Hata yapınca ya da zararlı bir program çalışınca tüm sistem etkilenir. Buna en az yetki ilkesi denir.'],['Parola gerçekten /etc/passwd içinde mi?','Hayır. Oradaki x, parolanın /etc/shadow içinde özet (hash) olarak tutulduğunu gösterir.']]},
+{id:'surec',b:'Sistem',t:'Süreçleri yönetmek',a:`<p>Çalışan her programa <b>süreç</b> (process) denir ve her birinin benzersiz bir numarası (PID) vardır. Windows'taki Görev Yöneticisi'nin karşılığı <code>ps</code> ve <code>top</code> komutlarıdır.</p><p><code>kill</code> sürece sinyal gönderir. Varsayılan sinyal (15, TERM) “düzgünce kapan” der. Süreç dinlemezse <code>kill -9</code> onu zorla kapatır.</p>`,
+k:[['ps aux','Tüm süreçleri listeler'],['top','Süreçleri canlı izler; q ile çıkılır'],['kill PID','Sürece kapanmasını söyler'],['kill -9 PID','Süreci zorla kapatır'],['pkill ad','Ada göre kapatır'],['komut &','Komutu arka planda çalıştırır'],['Ctrl+C','Ön planda çalışan komutu durdurur']],
+s(){S.procs.push({pid:2450,u:'ogrenci',cpu:97.3,mem:4.1,cmd:'./sonsuz_dongu'},{pid:2512,u:'ogrenci',cpu:12.5,mem:2.2,cmd:'./inatci_program',inat:1})},
+g:[['Çalışan tüm süreçleri listele ve işlemciyi (%CPU) en çok kullananı bul.','<code>ps aux</code>','ps aux',c=>c.code===0&&/sonsuz_dongu/.test(c.out)&&/^(ps|top)\b/.test(c.line)],['İşlemciyi yoran <code>sonsuz_dongu</code> sürecini kapat.','Listede PID sütunundaki numarayı bul, <code>kill</code> ile kullan.','kill 2450',()=>!S.procs.some(p=>p.pid==2450)],['<code>inatci_program</code> sürecini zorla kapat. Normal <code>kill</code> işe yaramayacak.','PID 2512. Zorla kapatma sinyali 9.','kill -9 2512',()=>!S.procs.some(p=>p.pid==2512)],['İkisinin de kapandığını doğrula.','Süreçleri tekrar listele.','ps aux',c=>c.code===0&&/^(ps|top|pgrep)\b/.test(c.line)&&/init/.test(c.out)]],
+n:[['Neden hemen kill -9 kullanmıyoruz?','Süreç verisini kaydedemeden ölür; dosya bozulabilir. Önce normal kill denenir.']]},
+{id:'paket',b:'Sistem',t:'Program kurmak: apt',a:`<p>Linux'ta programlar genellikle siteden indirilmez, <b>paket yöneticisiyle</b> depodan kurulur. Ubuntu ve Debian'da bu araç <code>apt</code>'tır. Fedora'da <code>dnf</code>, Arch'ta <code>pacman</code> aynı işi yapar.</p><p>Önce paket listesi güncellenir, sonra kurulum yapılır. İkisi de sistemi değiştirdiği için <code>sudo</code> ister.</p>`,
+k:[['sudo apt update','Paket listesini yeniler, program güncellemez'],['sudo apt upgrade','Kurulu programları günceller'],['sudo apt install ad','Program kurar'],['sudo apt remove ad','Programı kaldırır'],['apt search metin','Depoda paket arar'],['tree','Dizini ağaç olarak gösterir (kurulum ister)']],
+g:[['Paket listesini güncelle.','<code>apt update</code> yönetici yetkisi ister.','sudo apt update',()=>S.upd],['<code>tree</code> programını kur.','<code>sudo apt install</code> ve paket adı.','sudo apt install tree',()=>!!S.pk.tree],['Kurduğun programı çalıştır.','Adını yazman yeterli.','tree',c=>c.code===0&&/^tree\b/.test(c.line)],['<code>tree</code> programını kaldır.','<code>install</code> yerine <code>remove</code>.','sudo apt remove tree',()=>!S.pk.tree]],
+n:[['update ile upgrade farkı ne?','update yalnızca listeyi yeniler. upgrade yeni sürümleri gerçekten kurar.'],['-y ne demek?','sudo apt install -y tree, kurulumdaki “devam edilsin mi?” sorusuna baştan evet der. Lab bu soruyu sormaz.']]},
+{id:'ag',b:'Sistem',t:'Ağ, disk ve bellek',a:`<p>Bir makineye ilk bağlandığında üç soru sorarsın: Adresi ne, ağa çıkabiliyor mu, yeri kalmış mı?</p><p><code>-h</code> (human readable) seçeneği boyutları G ve M gibi okunur birimlerle yazar.</p><p>Bu labdaki ağ simülasyondur; <code>ping</code> gerçek paket göndermez.</p>`,
+k:[['ip a','Ağ kartlarını ve IP adreslerini gösterir'],['ping -c 3 adres','3 paketle bağlantıyı sınar'],['df -h','Disk doluluğunu gösterir'],['du -sh klasor','Klasörün toplam boyutunu verir'],['free -h','Bellek (RAM) kullanımını gösterir'],['uname -a','Çekirdek ve sistem bilgisini yazar']],
+g:[['Makinenin IP adresini bul.','<code>ip</code> komutuna “address” sözcüğünün ilk harfini ver.','ip a',c=>c.code===0&&/192\.168\.1\.50/.test(c.out)],['<code>example.com</code> adresine 3 paket gönder.','Sayı (count) seçeneği <code>-c</code>.','ping -c 3 example.com',c=>c.code===0&&/^ping\b/.test(c.line)&&/^3 packets/m.test(c.out)&&/example\.com/.test(c.line)],['Diskin doluluk oranını okunur birimlerle göster.','“disk free”: <code>df</code>','df -h',c=>c.code===0&&/^df .*-\w*h/.test(c.line)],['<code>indirilenler</code> klasörünün toplam boyutunu bul.','“disk usage”: <code>du -sh</code>','du -sh indirilenler',c=>c.code===0&&/^du\b/.test(c.line)&&/3\.\dM\s+(.*\/)?indirilenler/.test(c.out)]],
+n:[['127.0.0.1 ne?','Makinenin kendisi (localhost). ip a çıktısındaki lo kartına aittir. Ağdaki adres eth0 satırındadır.'],['ping durmuyor?','Linux\'ta -c yazmazsan durmaz; Ctrl+C ile kesilir.']]},
+{id:'arsiv',b:'Otomasyon',t:'Arşivlemek: tar',a:`<p><code>tar</code> birçok dosyayı tek dosyada toplar. <code>z</code> seçeneği bunu gzip ile sıkıştırır. Sonuç genellikle <code>.tar.gz</code> uzantılıdır.</p><pre>c  create   oluştur
+x  extract  aç
+t  list     içine bak
+z  gzip     sıkıştır
+f  file     arşiv dosyasının adı</pre><p><code>f</code> harfinden hemen sonra arşivin adı gelmelidir.</p>`,
+k:[['tar -czf a.tar.gz klasor','Klasörü sıkıştırıp arşivler'],['tar -tzf a.tar.gz','Açmadan içini listeler'],['tar -xzf a.tar.gz','Bulunduğun dizine açar'],['tar -xzf a.tar.gz -C yer','Verilen klasöre açar']],
+g:[['<code>belgeler</code> klasörünü <code>belgeler.tar.gz</code> adıyla arşivle.','<code>tar -czf arsiv klasor</code>','tar -czf belgeler.tar.gz belgeler',()=>nd('belgeler.tar.gz')?.arc?.belgeler],['Arşivi açmadan içindekileri listele.','<code>c</code> yerine <code>t</code>.','tar -tzf belgeler.tar.gz',c=>c.code===0&&/^tar -?\w*t/.test(c.line)&&/notlar\.txt/.test(c.out)],['<code>geri</code> adında bir klasör oluştur ve arşivi onun içine aç.','Önce <code>mkdir geri</code>, sonra <code>-xzf</code> ve sonda <code>-C geri</code>.','mkdir geri && tar -xzf belgeler.tar.gz -C geri',()=>nd('geri/belgeler/notlar.txt')]],
+n:[['zip yok mu?','Var: zip ve unzip. Windows kullanıcılarıyla paylaşırken pratiktir; Linux dünyasında tar.gz daha yaygındır ve izinleri korur.']]},
+{id:'betik',b:'Otomasyon',t:'İlk betiğini yazmak',a:`<p>Betik (script), komutları alt alta yazdığın bir metin dosyasıdır. İlk satırdaki <code>#!/bin/bash</code> dosyanın hangi programla çalışacağını söyler.</p><pre>#!/bin/bash
+AD="Linux"
+echo "Merhaba $AD"
+echo "Bugün: $(date +%F)"</pre><p>Değişken tanımlarken <code>=</code> çevresinde <b>boşluk olmaz</b>. Değeri <code>$AD</code> ile okunur. <code>$(komut)</code> o komutun çıktısını yerine koyar, <code>$1</code> betiğe verilen ilk değerdir.</p>`,
+k:[['nano betik.sh','Dosyayı düzenleyicide açar'],['AD="değer"','Değişken tanımlar'],['echo $AD','Değişkenin değerini yazar'],['$(komut)','Komutun çıktısını yerine koyar'],['bash betik.sh','Betiği çalıştırma izni olmadan çalıştırır']],
+g:[['<code>SEHIR</code> değişkenine <code>Kapadokya</code> değerini ver, sonra <code>echo</code> ile yazdır.','İki komut: <code>SEHIR="Kapadokya"</code> ve <code>echo $SEHIR</code>.','SEHIR="Kapadokya"; echo $SEHIR',c=>c.code===0&&/\$\{?SEHIR/.test(c.line)&&/Kapadokya/.test(c.out)],['<code>nano rapor.sh</code> ile bir betik yaz. İlk satır <code>#!/bin/bash</code> olsun; betik <code>whoami</code> ve <code>date</code> komutlarını çalıştırsın. Kaydet ve çık.','Üç satır yeter: <code>#!/bin/bash</code>, <code>whoami</code>, <code>date</code>.','nano rapor.sh',()=>{const x=nd('rapor.sh')?.x||'';return/^#!\/bin\/(ba)?sh/.test(x)&&/whoami/.test(x)&&/date/.test(x)},()=>writeF(H('rapor.sh'),'#!/bin/bash\nwhoami\ndate\n')],['Betiğe çalıştırma izni ver ve çalıştır.','<code>chmod +x</code>, ardından <code>./</code> ile çalıştır.','chmod +x rapor.sh && ./rapor.sh',c=>c.code===0&&/\.\/rapor\.sh|\/rapor\.sh/.test(c.line)&&/ogrenci/.test(c.out)]],
+n:[['AD = "Linux" neden hata veriyor?','Boşluk olunca kabuk AD adında bir komut arar. Eşittir işareti bitişik yazılır.'],['Tek ve çift tırnak farkı?','Çift tırnak içinde $AD değerine dönüşür, tek tırnak içinde olduğu gibi kalır.']]},
+{id:'final',b:'Otomasyon',t:'Final: saldırganı bul',a:`<p>Bir sunucunun giriş kayıtları elinde. Biri sürekli yanlış parola deniyor. Öğrendiklerini birleştirerek hangi IP adresinden geldiğini bul ve raporla.</p><p>Kayıtlar <code>kayitlar/giris.log</code> dosyasında. Her satırın biçimi şöyle:</p><pre>tarih saat IP sonuç kullanıcı</pre><p>Bu derste komutları kendin seçiyorsun. Takılırsan ipucu var.</p>`,
+k:[],
+g:[['<code>inceleme</code> klasörünü oluştur ve log dosyasını onun içine kopyala.','<code>mkdir</code>, ardından <code>cp kayitlar/giris.log inceleme/</code>','mkdir inceleme && cp kayitlar/giris.log inceleme/',()=>nd('inceleme/giris.log')?.x==LOG],['Yalnızca <code>BASARISIZ</code> satırlarını <code>inceleme/hatali.txt</code> dosyasına kaydet.','<code>grep</code> ve <code>&gt;</code>','grep BASARISIZ inceleme/giris.log > inceleme/hatali.txt',()=>{const x=nd('inceleme/hatali.txt')?.x||'';return/BASARISIZ/.test(x)&&!/BASARILI/.test(x)&&lines(x).length==lines(LOG).filter(l=>/BASARISIZ/.test(l)).length}],['Hatalı girişleri IP adresine göre say; en çok deneyen en üstte olsun.','IP üçüncü sütunda: <code>cut -d" " -f3</code>, sonra <code>sort | uniq -c | sort -rn</code>.','cut -d" " -f3 inceleme/hatali.txt | sort | uniq -c | sort -rn',c=>c.code===0&&/^\s*\d+ 203\.0\.113\.77/.test(c.out)],['Bulduğun IP adresini <code>inceleme/rapor.txt</code> dosyasına yaz.','<code>echo "IP" &gt; dosya</code>','echo "203.0.113.77" > inceleme/rapor.txt',()=>/203\.0\.113\.77/.test(nd('inceleme/rapor.txt')?.x||'')],['Raporu yalnızca sen okuyup yazabilesin diye izinlerini ayarla.','İzinler dersindeki <code>sifreler.txt</code> görevi gibi.','chmod 600 inceleme/rapor.txt',()=>nd('inceleme/rapor.txt')?.m===0o600]],
+n:[['Tek satırda çözülebilir mi?','Evet: grep BASARISIZ kayitlar/giris.log | cut -d" " -f3 | sort | uniq -c | sort -rn | head -n 1. İsteyen öğrenciye ek görev olarak verebilirsin.'],['Gerçek hayatta sonraki adım ne?','Adres güvenlik duvarında engellenir ve fail2ban gibi bir araçla deneme sayısı sınırlandırılır.']]}
+];
+function YARDIM(k){const o=[];for(const d of DERS)for(const x of d.k)if(x[0].replace(/^sudo (?=\w)/,'').split(' ')[0]==k||x[0].split(' ')[0]==k)o.push(x);return o}
+function kur(i,n){/*dersin ortamını kur, ilk n görevi sessizce uygula*/yeni();DERS[i].s?.();for(let j=0;j<n;j++){const g=DERS[i].g[j];g[4]?g[4]():komut(g[2])}S.hist=[];S.ui=null}
+/*MOTOR SONU*/
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='linux-lab-1';
+let st={done:{},cur:'giris'},L=0,hi=0,iska=0,acik=0;
+const n=()=>Math.min(st.done[DERS[L].id]||0,DERS[L].g.length),bitti=i=>(st.done[DERS[i].id]||0)>=DERS[i].g.length;
+const sakla=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const kisa=()=>S.cwd==HOME?'~':S.cwd.startsWith(HOME+'/')?'~'+S.cwd.slice(HOME.length):S.cwd;
+const istem=()=>`<span class="u">${esc(S.user)}@linux-lab</span>:<span class="d">${esc(kisa())}</span>${S.user=='root'?'#':'$'} `;
+const boya=s=>esc(s).replace(/\x1b\[([dlxm0])\]/g,(_,c)=>c=='0'?'</span>':`<span class="${c}">`);
+function yaz(h,c=''){const d=document.createElement('div');d.className=c;d.innerHTML=h;$('out').append(d);while($('out').childElementCount>600)$('out').firstChild.remove()}
+const alta=()=>{$('ekran').scrollTop=1e9};
+const dl=k=>'<dl>'+k.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')+'</dl>';
+function gorevler(){const N=n(),d=DERS[L];
+ $('gorev').innerHTML=d.g.map((g,i)=>`<li class="${i<N?'ok':i==N?'on':'off'}"><span class="k">${i<N?'✓':i+1}</span><div>${g[0]}${i==N?`<div class="yard">${acik>0?`<p><b>İpucu:</b> ${g[1]}</p>`:'<button data-y="1">İpucu</button>'}${acik>1?`<p><b>Çözüm:</b> <code>${esc(g[2])}</code></p>`:'<button data-y="2">Çözümü göster</button>'}</div>`:''}</div></li>`).join('');
+ const T=DERS.reduce((s,d)=>s+d.g.length,0),D=DERS.reduce((s,d)=>s+Math.min(st.done[d.id]||0,d.g.length),0);document.querySelector('#bar i').style.width=D/T*100+'%';
+ $('ileri').className=N>=d.g.length?'p':'';$('ileri').disabled=L==DERS.length-1;$('geri').disabled=!L;$('kac').textContent=`Ders ${L+1} / ${DERS.length}`}
+function serit(m,iyi){const N=n(),d=DERS[L];$('serit').className=iyi?'iyi':'';$('msj').innerHTML=m||(N>=d.g.length?'Bu dersin görevleri tamam. Terminalde serbestçe deneyebilirsin.':`<b>Görev ${N+1}:</b> ${d.g[N][0]}`)}
+let zt;function kutla(m){clearTimeout(zt);serit(m,1);zt=setTimeout(()=>serit(),2600)}
+function ac(i,odak){L=i;iska=acik=0;const d=DERS[i];st.cur=d.id;sakla();clearTimeout(zt);
+ $('icerik').innerHTML=`<h2>${d.t}</h2>${d.a}${d.k.length?'<h3>Komutlar</h3>'+dl(d.k):''}<h3>Görevler</h3><ol id="gorev"></ol><details><summary>Dersi anlatana notlar</summary>${d.n.map(([s,c])=>`<p><b>${esc(s)}</b><br>${esc(c)}</p>`).join('')}</details>`;
+ ortam();gorevler();$('ders').scrollTop=0;if(odak&&matchMedia('(pointer:fine)').matches)$('in').focus()}
+function ortam(){kur(L,n());hi=0;nanoKapat();$('out').innerHTML='';yaz('Linux komut labı. Burası bir simülasyon; hiçbir komut bilgisayarına zarar veremez.\nKomut listesi: help','');$('ps').innerHTML=istem();$('in').value='';serit()}
+function denetle(c){const N=n(),d=DERS[L];if(N>=d.g.length)return;let ok=false;try{ok=!!d.g[N][3](c)}catch(e){console.error(e)}
+ if(ok){st.done[d.id]=N+1;sakla();iska=acik=0;gorevler();if(N+1==d.g.length){kutla(L==DERS.length-1?(DERS.every((_,i)=>bitti(i))?'Tüm dersleri tamamladın. Tebrikler!':'Final görevi tamam. Tebrikler!'):'Ders tamamlandı! Sonraki derse geçebilirsin.');$('ileri').scrollIntoView({block:'nearest'})}else{kutla('Doğru! Sıradaki göreve geç.');$('gorev').children[N+1].scrollIntoView({block:'nearest'})}}
+ else if(c.line&&!/^(help|man|history|ls|pwd|cat|clear)\b/.test(c.line)&&++iska>=3&&!acik){serit(`Görev ${N+1} henüz tamamlanmadı. İpucu: ${d.g[N][1]}`)}}
+function bas_(line){yaz(istem()+esc(line));let c;try{c=komut(line)}catch(e){console.error(e);S.depth=0;c={line,segs:[['e','lab: bu komut simülatörde beklenmedik bir hata verdi\n']],out:'',err:'',code:1}}
+ for(const[k,v]of c.segs)yaz(boya(v.replace(/\n$/,''))||'&nbsp;',k=='e'?'err':'');const t=c.err&&cevir(c.err);if(t)yaz(esc(t),'tr');
+ const ui=S.ui;S.ui=null;if(ui?.clear)$('out').innerHTML='';if(ui?.nano)nanoAc(ui);
+ $('ps').innerHTML=istem();hi=S.hist.length;denetle(c);alta()}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('in').value;$('in').value='';bas_(v)};
+const gec=d=>{if(!S.hist.length)return;hi=Math.max(0,Math.min(S.hist.length,hi+d));$('in').value=S.hist[hi]||'';setTimeout(()=>$('in').setSelectionRange(1e4,1e4))};
+const tab=()=>{const i=$('in'),k=i.selectionStart??i.value.length,r=tamamla(i.value.slice(0,k)),son=i.value.slice(k);i.value=r.s+son;i.setSelectionRange(r.s.length,r.s.length);if(r.L.length>1){yaz(istem()+esc(i.value));yaz(esc(r.L.join('  ')));alta()}};
+$('in').onkeydown=e=>{const k=e.key.toLowerCase();
+ if(e.key=='Tab'&&!e.shiftKey&&$('in').value){e.preventDefault();tab()}else if(e.key=='ArrowUp'){e.preventDefault();gec(-1)}else if(e.key=='ArrowDown'){e.preventDefault();gec(1)}
+ else if(e.ctrlKey&&k=='l'){e.preventDefault();$('out').innerHTML=''}else if(e.ctrlKey&&k=='c'&&$('in').selectionStart==$('in').selectionEnd){e.preventDefault();yaz(istem()+esc($('in').value)+'^C');$('in').value='';alta()}else if(e.ctrlKey&&k=='u'){e.preventDefault();$('in').value=''}};
+$('ekran').onclick=()=>{if(!String(getSelection()))$('in').focus()};
+$('tus').innerHTML=['Tab','↑','↓','|','/','-','~','>','"','*','$','&'].map(k=>`<button type="button" data-k="${esc(k)}" aria-label="${k=='↑'?'Önceki komut':k=='↓'?'Sonraki komut':esc(k)}">${esc(k)}</button>`).join('');
+$('tus').onpointerdown=e=>{if(e.target.dataset.k&&e.pointerType=='mouse')e.preventDefault()};
+$('tus').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const i=$('in');if(k=='Tab')tab();else if(k=='↑')gec(-1);else if(k=='↓')gec(1);else i.setRangeText(k,i.selectionStart,i.selectionEnd,'end');i.focus()};
+/*nano*/
+let N0=null;function nanoAc(u){N0=u;$('nad').textContent='nano  '+u.ad;$('ned').value=u.x;$('nm').textContent='';$('nano').className='ac';$('ned').focus()}
+function nanoKapat(){N0=null;$('nano').className=''}
+function nanoKaydet(){const u=S.user;S.user=N0.u;let v=$('ned').value.replace(/[“”]/g,'"').replace(/[‘’]/g,"'");if(v&&!v.endsWith('\n'))v+='\n';try{writeF(N0.nano,v);N0.x=v;$('nm').textContent='Kaydedildi.';return true}catch(e){$('nm').textContent='Yazılamadı: '+e.message;return false}finally{S.user=u}}
+let sor=false;function nanoCik(){const v=$('ned').value;if(v!==N0.x&&v+'\n'!==N0.x&&!sor){sor=true;$('nm').textContent='Kaydedilmedi! Kaydet ya da kaydetmeden çıkmak için tekrar Çık.';return}sor=false;const ad=N0.ad;nanoKapat();denetle({line:'nano '+ad,out:'',err:'',code:0});$('in').focus()}
+$('ned').oninput=()=>{sor=false;$('nm').textContent=''};$('nk').onclick=nanoKaydet;$('nx').onclick=nanoCik;
+$('ned').onkeydown=e=>{const k=e.key.toLowerCase();if(e.ctrlKey&&(k=='o'||k=='s')){e.preventDefault();nanoKaydet()}else if(e.ctrlKey&&k=='x'&&$('ned').selectionStart==$('ned').selectionEnd){e.preventDefault();nanoCik()}};
+/*gezinme*/
+const git=i=>{const h='#ders-'+DERS[i].id;ac(i,1);try{history.replaceState(null,'',h)}catch{}};
+$('icerik').onclick=e=>{const y=e.target.dataset.y;if(y){acik=y=='2'?2:1;gorevler()}};
+$('geri').onclick=()=>git(L-1);$('ileri').onclick=()=>git(L+1);
+$('sifirla').onclick=()=>{st.done[DERS[L].id]=0;ac(L,1)};$('sifirla').title='Bu dersi baştan başlat';
+document.querySelectorAll('[data-kapat]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target==d)d.close()});
+const grup=f=>{let b='';return DERS.map((d,i)=>(d.b!=b?`<h3>${b=d.b}</h3>`:'')+f(d,i)).join('')};
+$('bMenu').onclick=()=>{$('liste').innerHTML=grup((d,i)=>`<button data-i="${i}" class="${i==L?'bu':''} ${bitti(i)?'bt':''}"><span>${i+1}. ${d.t}</span><span>${bitti(i)?'Tamam':`${st.done[d.id]||0} / ${d.g.length}`}</span></button>`);$('menu').showModal()};
+$('liste').onclick=e=>{const b=e.target.closest('[data-i]');if(b){$('menu').close();git(+b.dataset.i)}};
+$('ozl').innerHTML=grup(d=>dl(d.k).replace('<dl></dl>',''));
+$('bOzet').onclick=()=>$('ozet').showModal();
+const idx=h=>DERS.findIndex(d=>'#ders-'+d.id==h);
+addEventListener('hashchange',()=>{const i=idx(location.hash);if(i>=0&&i!=L)ac(i)});
+function basla(d){try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d?.st)st=d.st;if(!st.done||typeof st.done!='object')st.done={};let i=idx(location.hash);if(i<0)i=DERS.findIndex(x=>x.id==st.cur);ac(Math.max(0,i),1)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));hot?.ready?hot.ready(basla):basla(hot?.data);
+}
+</script>
+</body></html>
